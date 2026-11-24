@@ -2,6 +2,7 @@ import type TestAgent from 'supertest/lib/agent';
 import { Role } from '../../src/models/User.model';
 import { DocumentCategory } from '../../src/models/Document.model';
 import type { DocumentChecklist } from '../../src/services/candidateDocument.service';
+import type { CompanyKey } from '../../src/config/companies';
 import { loginAs } from './auth';
 
 export const APPROVED = { applicationStatus: 'APPLICATION_FORM_APPROVED' };
@@ -36,8 +37,8 @@ export const getChecklist = async (agent: TestAgent): Promise<DocumentChecklist>
 export const checklistItem = async (agent: TestAgent, key: string) =>
   (await getChecklist(agent)).checklist.find((item) => item.key === key);
 
-export const candidateWithVisaType = async (visaType = 'BRITISH_IRISH') => {
-  const session = await loginAs(Role.CANDIDATE, APPROVED);
+export const candidateWithVisaType = async (visaType = 'BRITISH_IRISH', candidateCompany?: CompanyKey) => {
+  const session = await loginAs(Role.CANDIDATE, APPROVED, { candidateCompany });
   await session.agent.put('/api/candidate-documents/me/visa-type').send({ visaType });
   return session;
 };
@@ -51,8 +52,8 @@ export const uploadAllRequired = async (agent: TestAgent, skip: string[] = []) =
 };
 
 /** A Candidate who has uploaded every applicable Required Document and made a Document Submission. */
-export const submittedCandidate = async (visaType = 'BRITISH_IRISH') => {
-  const session = await candidateWithVisaType(visaType);
+export const submittedCandidate = async (visaType = 'BRITISH_IRISH', candidateCompany?: CompanyKey) => {
+  const session = await candidateWithVisaType(visaType, candidateCompany);
   await uploadAllRequired(session.agent);
   await session.agent.post('/api/candidate-documents/me/submit');
   return session;

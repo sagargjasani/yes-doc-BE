@@ -50,7 +50,12 @@ describe('Document Review', () => {
     expect((await CandidateProfileModel.findById(candidateId))?.documentStatus).toBe('APPROVED');
     expect(await DocumentModel.countDocuments({ candidate: new Types.ObjectId(candidateId), reviewStatus: ReviewStatus.APPROVED })).toBe(11);
     expect(emailsSent()).toEqual([
-      { template: 'documentsApproved', to: candidate.profile!.email, props: { firstName: candidate.profile!.firstName } },
+      {
+        template: 'documentsApproved',
+        to: candidate.profile!.email,
+        company: 'yesdoc',
+        props: { firstName: candidate.profile!.firstName },
+      },
     ]);
   });
 
@@ -73,13 +78,14 @@ describe('Document Review', () => {
       {
         template: 'documentChangesRequired',
         to: candidate.profile!.email,
+        company: 'yesdoc',
         props: {
           firstName: candidate.profile!.firstName,
           rejected: [
             { label: 'Passport', rejectionReason: 'Photo page is cut off' },
             { label: 'Proof of Address 2', rejectionReason: 'Older than three months' },
           ],
-          uploadUrl: expect.stringMatching(/\/candidate\/document-form$/),
+          uploadPath: '/candidate/document-form',
         },
       },
     ]);

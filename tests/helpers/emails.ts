@@ -6,4 +6,4 @@ export const emailsSent = (template?: EmailTemplateName) =>
   jest
     .mocked(sendEmail)
     .mock.calls.filter(([name]) => !template || name === template)
-    .map(([name, { to, props }]) => ({ template: name, to, props }));
+    .map(([name, { to, company, props }]) => ({ template: name, to, company, props }));

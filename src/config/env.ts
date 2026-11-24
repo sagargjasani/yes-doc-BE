@@ -8,7 +8,9 @@ export const env = cleanEnv(process.env, {
   PORT: port({ default: 5000 }),
   MONGO_URI: str({ default: 'mongodb://localhost:27017/enterprise-backend' }),
   SESSION_SECRET: str({ default: 'supersecret_change_me_in_production' }),
+  // Each Company's web address (see src/config/companies.ts). FRONTEND_URL is Yes Doc's, which staff use too.
   FRONTEND_URL: str({ devDefault: 'http://localhost:5173' }),
+  FIGO_FRONTEND_URL: str({ devDefault: 'http://figo.localhost:5173' }),
 
   // Outbound email. With no SMTP_HOST, mail goes to an Ethereal test inbox (nothing is delivered).
   SMTP_HOST: str({ default: '' }),
@@ -22,6 +24,9 @@ export const env = cleanEnv(process.env, {
   SMTP_OAUTH_CLIENT_SECRET: str({ default: '' }),
   EMAIL_FROM: str({ default: '"Yesdoc Healthcare" <compliance@yesdochealthcare.co.uk>' }),
   EMAIL_REPLY_TO: str({ default: 'compliance@yesdochealthcare.co.uk' }),
-  // Public base URL of the email artwork (this server's /email-assets, or a CDN in production).
+  // Public base URL of each Company's email artwork: this server's /email-assets on that Company's
+  // API hostname in production. A CDN must mirror src/emails/templates/static, where Figo's artwork
+  // is in figo/. EMAIL_ASSET_BASE_URL is Yes Doc's.
   EMAIL_ASSET_BASE_URL: str({ devDefault: `http://localhost:${process.env.PORT ?? 5000}/email-assets` }),
+  FIGO_EMAIL_ASSET_BASE_URL: str({ devDefault: `http://figo.localhost:${process.env.PORT ?? 5000}/email-assets` }),
 });

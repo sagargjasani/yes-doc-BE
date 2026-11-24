@@ -1,5 +1,5 @@
 import { Paragraph } from '../components/Content';
-import { Layout, ONBOARDING_NOTE } from '../components/Layout';
+import { Layout, useOnboardingNote } from '../components/Layout';
 
 export interface DocumentsApprovedProps {
   firstName: string;
@@ -7,11 +7,11 @@ export interface DocumentsApprovedProps {
 
 export const subject = () => 'Your documents have been approved';
 
-const DocumentsApproved = ({ firstName }: DocumentsApprovedProps) => (
+export const DocumentsApproved = ({ firstName }: DocumentsApprovedProps) => (
   <Layout
     preview="Good news: every document you submitted has been approved."
     heading="Your documents are approved"
-    whyReceived={ONBOARDING_NOTE}
+    whyReceived={useOnboardingNote()}
   >
     <Paragraph>Hi {firstName},</Paragraph>
     <Paragraph>
@@ -23,5 +23,3 @@ const DocumentsApproved = ({ firstName }: DocumentsApprovedProps) => (
 );
 
 DocumentsApproved.PreviewProps = { firstName: 'Amara' } satisfies DocumentsApprovedProps;
-
-export default DocumentsApproved;

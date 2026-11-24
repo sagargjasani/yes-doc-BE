@@ -10,8 +10,7 @@ import {
 } from '../validation/auth.dto';
 import { hashPassword, comparePassword } from '../utils/password';
 import { AppError } from '../utils/AppError';
-import { appUrl } from '../emails/links';
-import { sendEmail } from '../emails/send';
+import { sendPasswordResetEmail } from '../emails/accountEmails';
 import { PASSWORD_RESET_LINK_HOURS } from '../constants/linkExpiry';
 import { assertContactFreeFor } from './contactUniqueness.service';
 
@@ -51,10 +50,7 @@ export class AuthService {
     user.resetPasswordExpires = dayjs().add(PASSWORD_RESET_LINK_HOURS, 'hour').toDate();
     await user.save();
 
-    await sendEmail('passwordReset', {
-      to: user.email,
-      props: { firstName: user.firstName, resetUrl: appUrl(`/reset-password/${resetToken}`) },
-    });
+    await sendPasswordResetEmail(user, resetToken);
   }
 
   async resetPassword(data: ResetPasswordDto) {

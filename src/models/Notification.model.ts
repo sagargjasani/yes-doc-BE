@@ -1,7 +1,8 @@
 import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { User } from './User.model';
-import { CompanyKey, companyProp } from '../config/companies';
+import { CompanyKey } from '../config/companies';
+import { companyProp } from './companyProp';
 
 export type NotificationType = 'info' | 'success' | 'warning' | 'error';
 

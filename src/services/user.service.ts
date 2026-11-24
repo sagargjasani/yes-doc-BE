@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import UserModel, { Role } from '../models/User.model';
 import { AppError } from '../utils/AppError';
 import { hashPassword } from '../utils/password';
-import { sendAccountSetupEmail } from '../emails/accountSetup';
+import { sendAccountSetupEmail } from '../emails/accountEmails';
 import { ACCOUNT_SETUP_LINK_HOURS } from '../constants/linkExpiry';
 import { CreateUserDto, GetUsersQueryDto, UpdateUserDto } from '../validation/user.dto';
 import { assertContactFreeFor, assertStaffContactFree } from './contactUniqueness.service';

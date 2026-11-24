@@ -18,5 +18,9 @@ process.env.AWS_SECRET_ACCESS_KEY = 'test';
 process.env.AWS_REGION = 'us-east-1';
 process.env.AWS_S3_BUCKET_NAME = 'hey-doc-test';
 
-// Email images must resolve against a known host so the render tests can check them.
-process.env.EMAIL_ASSET_BASE_URL = 'https://assets.test/email';
+// Each Company's web and email asset addresses are known and name the Company, so the email tests
+// can tell whose a link or image is.
+process.env.FRONTEND_URL = 'https://app.yesdoc.test';
+process.env.FIGO_FRONTEND_URL = 'https://app.figo.test';
+process.env.EMAIL_ASSET_BASE_URL = 'https://assets.yesdoc.test/email';
+process.env.FIGO_EMAIL_ASSET_BASE_URL = 'https://assets.figo.test/email';

@@ -1,7 +1,8 @@
 import { prop, getModelForClass, index } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { formatName } from '../utils/formatters';
-import { CompanyKey, companyProp } from '../config/companies';
+import { CompanyKey } from '../config/companies';
+import { companyProp } from './companyProp';
 
 export enum Role {
   ADMIN = 'admin',

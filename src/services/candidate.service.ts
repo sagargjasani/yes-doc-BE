@@ -6,8 +6,7 @@ import CandidateProfileModel from '../models/CandidateProfile.model';
 import { AddCandidateDto } from '../validation/candidate.dto';
 import { hashPassword } from '../utils/password';
 import { AppError } from '../utils/AppError';
-import { sendAccountSetupEmail } from '../emails/accountSetup';
-import { appUrl } from '../emails/links';
+import { sendAccountSetupEmail } from '../emails/accountEmails';
 import { sendEmail } from '../emails/send';
 import { ACCOUNT_SETUP_LINK_HOURS } from '../constants/linkExpiry';
 import DocumentModel, { DocumentCategory } from '../models/Document.model';
@@ -218,7 +217,8 @@ export class CandidateService {
 
       await sendEmail('applicationApproved', {
         to: profile.email,
-        props: { firstName: profile.firstName, uploadUrl: appUrl('/candidate/document-form') },
+        company: profile.company,
+        props: { firstName: profile.firstName, uploadPath: '/candidate/document-form' },
       });
       return profile;
     } catch (error) {
@@ -238,7 +238,8 @@ export class CandidateService {
 
     await sendEmail('applicationChangesRequired', {
       to: profile.email,
-      props: { firstName: profile.firstName, reason, applicationUrl: appUrl('/candidate/application-form') },
+      company: profile.company,
+      props: { firstName: profile.firstName, reason, applicationPath: '/candidate/application-form' },
     });
     return profile;
   }

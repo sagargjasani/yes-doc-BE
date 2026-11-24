@@ -10,7 +10,6 @@ import { uploadS3File, downloadS3File, generatePresignedGetUrl, generatePresigne
 import { formatDates } from '../utils/formatters';
 import { generateDocx } from '../utils/docx';
 import { AppError } from '../utils/AppError';
-import { appUrl } from '../emails/links';
 import { sendEmail } from '../emails/send';
 import { REFERENCE_FORM_LINK_DAYS } from '../constants/linkExpiry';
 import logger from '../utils/logger';
@@ -128,7 +127,8 @@ export const sendReferenceRequest = async (candidateId: string, refereeIndex: nu
   const candidateFullName = candidate.fullName || `${candidate.firstName} ${candidate.lastName}`;
   await sendEmail('referenceRequest', {
     to: refereeEmail,
-    props: { refereeName, candidateName: candidateFullName, referenceUrl: appUrl(`/reference-form/${token}`) },
+    company: candidate.company,
+    props: { refereeName, candidateName: candidateFullName, referencePath: `/reference-form/${token}` },
   });
 
   return refForm;
@@ -409,13 +409,15 @@ export const rejectReferenceForm = async (formId: string, reason: string) => {
   const candidate = await CandidateProfileModel.findById(refForm.candidate);
   const candidateName = candidate ? candidate.fullName || `${candidate.firstName} ${candidate.lastName}` : 'Candidate';
 
+  // The Reference Form's Company is its Candidate's, copied when it was created
   await sendEmail('referenceResubmission', {
     to: refForm.refereeEmail,
+    company: refForm.company,
     props: {
       refereeName: refForm.refereeName,
       candidateName,
       reason,
-      referenceUrl: appUrl(`/reference-form/${newToken}`),
+      referencePath: `/reference-form/${newToken}`,
     },
   });
 

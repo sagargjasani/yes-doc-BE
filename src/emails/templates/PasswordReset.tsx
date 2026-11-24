@@ -1,18 +1,20 @@
+import type { EmailTheme } from '../../config/companies';
 import { PASSWORD_RESET_LINK_HOURS } from '../../constants/linkExpiry';
+import type { AppPath } from '../components/brand';
 import { duration } from '../components/duration';
 import { Paragraph, PrimaryButton } from '../components/Content';
 import { Layout } from '../components/Layout';
 
 export interface PasswordResetProps {
   firstName: string;
-  resetUrl: string;
+  resetPath: AppPath;
 }
 
-export const subject = () => 'Reset your Yesdoc Healthcare password';
+export const subject = (_: PasswordResetProps, { name }: EmailTheme) => `Reset your ${name} password`;
 
 const hours = duration(PASSWORD_RESET_LINK_HOURS, 'hour');
 
-const PasswordReset = ({ firstName, resetUrl }: PasswordResetProps) => (
+export const PasswordReset = ({ firstName, resetPath }: PasswordResetProps) => (
   <Layout
     preview={`Use this link within ${hours} to choose a new password.`}
     heading="Reset your password"
@@ -20,7 +22,7 @@ const PasswordReset = ({ firstName, resetUrl }: PasswordResetProps) => (
   >
     <Paragraph>Hi {firstName},</Paragraph>
     <Paragraph>We received a request to reset your password. Choose a new one using the button below.</Paragraph>
-    <PrimaryButton href={resetUrl}>Reset password</PrimaryButton>
+    <PrimaryButton path={resetPath}>Reset password</PrimaryButton>
     <Paragraph>This link is valid for {hours}.</Paragraph>
     <Paragraph>If you didn't ask to reset your password, you can ignore this email. Your password won't change.</Paragraph>
   </Layout>
@@ -28,7 +30,5 @@ const PasswordReset = ({ firstName, resetUrl }: PasswordResetProps) => (
 
 PasswordReset.PreviewProps = {
   firstName: 'Amara',
-  resetUrl: 'http://localhost:5173/reset-password/3f9c2e7a1b',
+  resetPath: '/reset-password/3f9c2e7a1b',
 } satisfies PasswordResetProps;
-
-export default PasswordReset;

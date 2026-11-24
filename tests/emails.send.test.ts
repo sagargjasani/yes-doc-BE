@@ -17,7 +17,7 @@ describe('sendEmail', () => {
   it('sends the rendered email from Yesdoc Healthcare with a reply-to address', async () => {
     sendMail.mockResolvedValue({ messageId: 'm1' });
 
-    await sendEmail('documentsApproved', { to: 'amara@example.com', props: { firstName: 'Amara' } });
+    await sendEmail('documentsApproved', { to: 'amara@example.com', company: 'yesdoc', props: { firstName: 'Amara' } });
 
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -31,17 +31,31 @@ describe('sendEmail', () => {
     );
   });
 
-  it('logs a failed send and does not throw, so the saved action still succeeds', async () => {
+  it.each([
+    ['yesdoc', 'Yesdoc Healthcare', 'https://app.yesdoc.test/reset-password/abc'],
+    ['figo', 'Figo', 'https://app.figo.test/reset-password/abc'],
+  ] as const)("renders a %s email in that Company's brand, linking to its web address", async (company, name, resetUrl) => {
+    sendMail.mockResolvedValue({ messageId: 'm1' });
+
+    await sendEmail('passwordReset', { to: 'amara@example.com', company, props: { firstName: 'Amara', resetPath: '/reset-password/abc' } });
+
+    const { subject, html, text } = sendMail.mock.calls[0][0];
+    expect(subject).toBe(`Reset your ${name} password`);
+    expect(text).toContain(resetUrl);
+    expect(html).toContain(resetUrl);
+  });
+
+  it('logs a failed send with the Company and does not throw, so the saved action still succeeds', async () => {
     sendMail.mockRejectedValue(new Error('SMTP down'));
     const logError = jest.spyOn(logger, 'error').mockImplementation(() => logger);
 
     await expect(
-      sendEmail('documentsApproved', { to: 'amara@example.com', props: { firstName: 'Amara' } })
+      sendEmail('documentsApproved', { to: 'amara@example.com', company: 'figo', props: { firstName: 'Amara' } })
     ).resolves.toBeUndefined();
 
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining('documentsApproved'),
-      expect.objectContaining({ to: 'amara@example.com', error: expect.any(Error) })
+      expect.objectContaining({ to: 'amara@example.com', company: 'figo', error: expect.any(Error) })
     );
   });
 
@@ -52,7 +66,8 @@ describe('sendEmail', () => {
     await expect(
       sendEmail('passwordReset', {
         to: 'amara@example.com',
-        props: { firstName: 'Amara', resetUrl: 'https://app.test/reset-password/abc' },
+        company: 'yesdoc',
+        props: { firstName: 'Amara', resetPath: '/reset-password/abc' },
       })
     ).rejects.toThrow();
   });

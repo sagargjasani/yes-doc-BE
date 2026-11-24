@@ -6,7 +6,6 @@ import DocumentModel, { DocumentCategory, ReviewStatus } from '../models/Documen
 import { getApplicableRequiredDocuments, getVisaTypeLabel, visaTypeOptions } from '../constants/allDocumentsList';
 import { Role } from '../models/User.model';
 import { deleteS3File, getCandidateS3Key } from './s3.service';
-import { appUrl } from '../emails/links';
 import { sendEmail } from '../emails/send';
 import type { ReviewDecisionDto } from '../validation/candidateDocument.dto';
 import { AppError } from '../utils/AppError';
@@ -425,10 +424,11 @@ export class CandidateDocumentService {
     if (rejected.length > 0) {
       await sendEmail('documentChangesRequired', {
         to: profile.email,
-        props: { firstName: profile.firstName, rejected, uploadUrl: appUrl('/candidate/document-form') },
+        company: profile.company,
+        props: { firstName: profile.firstName, rejected, uploadPath: '/candidate/document-form' },
       });
     } else {
-      await sendEmail('documentsApproved', { to: profile.email, props: { firstName: profile.firstName } });
+      await sendEmail('documentsApproved', { to: profile.email, company: profile.company, props: { firstName: profile.firstName } });
     }
 
     return {

@@ -15,8 +15,8 @@ export const sendReferenceRequest = async (staff: TestAgent, candidateId: string
   if (res.status !== 200) {
     throw new Error(`sendReferenceRequest failed: ${res.status} ${JSON.stringify(res.body)}`);
   }
-  const { referenceUrl } = emailsSent('referenceRequest').at(-1)!.props as { referenceUrl: string };
-  return { formId: res.body.data._id as string, token: referenceUrl.split('/').at(-1)! };
+  const { referencePath } = emailsSent('referenceRequest').at(-1)!.props as { referencePath: string };
+  return { formId: res.body.data._id as string, token: referencePath.split('/').at(-1)! };
 };
 
 /** The Referee fills in and submits the Reference Form through the link. */

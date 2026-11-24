@@ -1,11 +1,14 @@
-import { prop } from '@typegoose/typegoose';
-import type { BasePropOptions } from '@typegoose/typegoose/lib/types';
+import { env } from './env';
 
 /**
  * The Companies a Candidate can belong to. Each Candidate belongs to exactly one, fixed when staff
  * add them. The list is fixed in code: a third Company is a code change.
  *
- * This is the backend's single definition of each Company. Nothing else repeats a key or a name.
+ * This is the backend's single definition of each Company. Nothing else repeats a key, a name or a
+ * brand value. Brand values are not secrets and live here in code; addresses come from
+ * configuration (`src/config/env.ts`), one setting per Company.
+ *
+ * Keep this module free of database code: the email preview server bundles it.
  */
 interface CompanyDefinition {
   /**
@@ -13,11 +16,95 @@ interface CompanyDefinition {
    * and the Candidate page (`src/constants/companies.ts`); keep the two in step.
    */
   displayName: string;
+  /** The web address the Company's Candidates and Referees use. Every link in the Company's emails opens it. */
+  webUrl: string;
+  /** Public base URL of the Company's email artwork. Every image in the Company's emails loads from it. */
+  emailAssetBaseUrl: string;
+  emailTheme: EmailTheme;
+}
+
+/** How a Company's emails look, and who they say they come from. */
+export interface EmailTheme {
+  /** The outward-facing name: what the Company's Candidates, their Referees and other outside people see. */
+  name: string;
+  registrationNumber: string;
+  phone: string;
+  /** The Company's public website as a bare host name, shown in the footer and linked over https. */
+  website: string;
+  addressLines: readonly string[];
+  signOff: string;
+  colors: {
+    /** Headings, the Company name in the footer, and secondary links. */
+    heading: string;
+    /** The main button, and the edge of a highlighted box. */
+    accent: string;
+    /** The background of a highlighted box. */
+    accentLight: string;
+    text: string;
+    muted: string;
+    border: string;
+    page: string;
+    card: string;
+  };
+  /** Letterhead artwork, as paths under the Company's email asset base URL. */
+  images: { header: string; footer: string };
 }
 
 export const COMPANIES = {
-  yesdoc: { displayName: 'Yes Doc' },
-  figo: { displayName: 'Figo' },
+  yesdoc: {
+    displayName: 'Yes Doc',
+    webUrl: env.FRONTEND_URL,
+    emailAssetBaseUrl: env.EMAIL_ASSET_BASE_URL,
+    emailTheme: {
+      name: 'Yesdoc Healthcare',
+      registrationNumber: '15035215',
+      phone: '02081294836',
+      website: 'yesdochealthcare.co.uk',
+      addressLines: ['71-75 Shelton Street, Covent Garden', 'London WC2H 9JQ'],
+      signOff: 'The Yesdoc Healthcare Compliance Team',
+      // Sampled from the Yesdoc Healthcare letterhead
+      colors: {
+        heading: '#454557',
+        accent: '#D9666A',
+        accentLight: '#FDF1EF',
+        text: '#2D2D3A',
+        muted: '#6B6B7B',
+        border: '#E6E6EC',
+        page: '#F3F3F6',
+        card: '#FFFFFF',
+      },
+      // At the root, not in a folder of their own: emails already in inboxes load them from there.
+      images: { header: 'header.png', footer: 'footer.png' },
+    },
+  },
+  figo: {
+    displayName: 'Figo',
+    webUrl: env.FIGO_FRONTEND_URL,
+    emailAssetBaseUrl: env.FIGO_EMAIL_ASSET_BASE_URL,
+    // PLACEHOLDER: every value in Figo's emailTheme, and its artwork in
+    // src/emails/templates/static/figo/, stands in for Figo's brand kit until the business supplies
+    // it. Replace them all before Figo Candidates are emailed.
+    emailTheme: {
+      name: 'Figo', // PLACEHOLDER
+      registrationNumber: '00000000', // PLACEHOLDER
+      phone: '00000000000', // PLACEHOLDER
+      website: 'figo.example', // PLACEHOLDER
+      addressLines: ['Placeholder address line 1', 'Placeholder town, postcode'], // PLACEHOLDER
+      signOff: 'The Figo Compliance Team', // PLACEHOLDER
+      // PLACEHOLDER colours, matching the placeholder artwork
+      colors: {
+        heading: '#1F4E5A',
+        accent: '#1E7F74',
+        accentLight: '#EAF6F4',
+        text: '#2D2D3A',
+        muted: '#6B6B7B',
+        border: '#E6E6EC',
+        page: '#F3F3F6',
+        card: '#FFFFFF',
+      },
+      images: { header: 'figo/header.png', footer: 'figo/footer.png' }, // PLACEHOLDER artwork
+    },
+  },
 } as const satisfies Record<string, CompanyDefinition>;
 
 /** A Company's key: what is stored on records and sent in the `X-Company` header. */
@@ -32,13 +119,7 @@ export const isCompanyKey = (value: unknown): value is CompanyKey =>
 export const ORIGINAL_COMPANY: CompanyKey = 'yesdoc';
 
 /**
- * The stored `company` field of a record that belongs to one Candidate, e.g. their account and
- * profile, stamped when staff add the Candidate, and their Documents and Reference Forms, which copy
- * it when they are created. Pass `required` where every record must have one, and `index` where
- * staff lists filter on it. Records from before Companies existed got ORIGINAL_COMPANY from the
- * one-off backfill (`backfillCompany.ts` at the backend root).
- * Immutable: once the record exists, no save or update changes it, including from none to one. An
- * upsert that creates the record still sets it: Mongoose moves it into `$setOnInsert`.
+ * The Company of everything sent to staff, such as their invitation and password reset. Staff
+ * accounts belong to no Company, but staff use Yes Doc's web address only.
  */
-export const companyProp = (options: Pick<BasePropOptions, 'required' | 'index'> = {}) =>
-  prop({ type: () => String, enum: COMPANY_KEYS, immutable: true, ...options });
+export const STAFF_COMPANY: CompanyKey = 'yesdoc';

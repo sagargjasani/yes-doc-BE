@@ -1,5 +1,6 @@
+import type { AppPath } from '../components/brand';
 import { Highlight, Paragraph, PrimaryButton } from '../components/Content';
-import { Layout, ONBOARDING_NOTE } from '../components/Layout';
+import { Layout, useOnboardingNote } from '../components/Layout';
 
 export interface RejectedDocumentNotice {
   /** The Required Document's label, as the Candidate sees it. */
@@ -10,16 +11,16 @@ export interface RejectedDocumentNotice {
 export interface DocumentChangesRequiredProps {
   firstName: string;
   rejected: RejectedDocumentNotice[];
-  uploadUrl: string;
+  uploadPath: AppPath;
 }
 
 export const subject = () => 'Some of your documents need re-uploading';
 
-const DocumentChangesRequired = ({ firstName, rejected, uploadUrl }: DocumentChangesRequiredProps) => (
+export const DocumentChangesRequired = ({ firstName, rejected, uploadPath }: DocumentChangesRequiredProps) => (
   <Layout
     preview={`${rejected.length} of your documents need a new upload before we can continue.`}
     heading="Some documents need re-uploading"
-    whyReceived={ONBOARDING_NOTE}
+    whyReceived={useOnboardingNote()}
   >
     <Paragraph>Hi {firstName},</Paragraph>
     <Paragraph>
@@ -32,7 +33,7 @@ const DocumentChangesRequired = ({ firstName, rejected, uploadUrl }: DocumentCha
       </Highlight>
     ))}
     <Paragraph>Everything else is approved, so you only need to replace the documents listed above.</Paragraph>
-    <PrimaryButton href={uploadUrl}>Upload replacements</PrimaryButton>
+    <PrimaryButton path={uploadPath}>Upload replacements</PrimaryButton>
   </Layout>
 );
 
@@ -42,7 +43,5 @@ DocumentChangesRequired.PreviewProps = {
     { label: 'Passport', rejectionReason: 'The photo page is cut off. Please upload a clear scan of the whole page.' },
     { label: 'Proof of Address 2', rejectionReason: 'This letter is older than three months.' },
   ],
-  uploadUrl: 'http://localhost:5173/candidate/document-form',
+  uploadPath: '/candidate/document-form',
 } satisfies DocumentChangesRequiredProps;
-
-export default DocumentChangesRequired;
