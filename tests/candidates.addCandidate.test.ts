@@ -103,6 +103,8 @@ describe('adding a Candidate', () => {
     const res = await candidateSession.post(ADD_CANDIDATE).set(SELECTED_COMPANY_HEADER, 'figo').send(candidate);
 
     expect(res.status).toBe(400);
+    // Neutral wording: the header is ignored for Candidates, so asking for it would mislead.
+    expect(res.body.message).toBe('Only staff can do this');
     expect(await UserModel.countDocuments({ email: candidate.email })).toBe(0);
     expect(await CandidateProfileModel.countDocuments({ email: candidate.email })).toBe(0);
   });

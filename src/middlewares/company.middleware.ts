@@ -11,11 +11,14 @@ export const SELECTED_COMPANY_HEADER = 'X-Company';
  * Selected Company is a 400, so a request can never fall back to some Company silently.
  *
  * Only staff sessions have a Selected Company. A Candidate's Company comes from their own account,
- * so their header is ignored and they are rejected here like a staff request without one.
+ * so their header is ignored and they get the same 400, worded without the header they cannot use.
  */
 export const requireSelectedCompany = (req: Request, res: Response, next: NextFunction) => {
   const isStaffSession = req.user !== undefined && req.user.role !== Role.CANDIDATE;
-  const company = isStaffSession ? req.get(SELECTED_COMPANY_HEADER) : undefined;
+  if (!isStaffSession) {
+    return next(new AppError('Only staff can do this', 400));
+  }
+  const company = req.get(SELECTED_COMPANY_HEADER);
   if (!isCompanyKey(company)) {
     return next(
       new AppError(`Select a company: the ${SELECTED_COMPANY_HEADER} header must be one of ${COMPANY_KEYS.join(', ')}`, 400)
