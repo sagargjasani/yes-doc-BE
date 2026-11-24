@@ -14,13 +14,15 @@ export const randomMobile = () => `07${Math.floor(Math.random() * 1e9).toString(
 
 interface LoginOptions {
   /**
-   * Staff: the Selected Company the agent sends on every request, as the staff app does.
+   * Staff only. The Selected Company the agent sends on every request, as the staff app does.
    * Defaults to `yesdoc`, the app's default; `null` sends no header.
-   *
-   * Candidates: the Company on their account and profile. Defaults to none, like the Candidates
-   * added before Companies existed. The agent sends no header, as the app sends none for them.
    */
-  company?: CompanyKey | null;
+  selectedCompany?: CompanyKey | null;
+  /**
+   * Candidates only. The Company stored on their account and profile. Defaults to none, like the
+   * Candidates added before Companies existed. Their agent sends no header, as the app sends none.
+   */
+  candidateCompany?: CompanyKey | null;
 }
 
 /**
@@ -30,9 +32,12 @@ interface LoginOptions {
 export const loginAs = async (
   role: Role,
   profileOverrides: Partial<CandidateProfile> = {},
-  { company = role === Role.CANDIDATE ? null : 'yesdoc' }: LoginOptions = {}
+  { selectedCompany, candidateCompany }: LoginOptions = {}
 ) => {
-  const candidateCompany = role === Role.CANDIDATE && company ? { company } : {};
+  const isCandidate = role === Role.CANDIDATE;
+  if (isCandidate && selectedCompany) throw new Error('loginAs: only staff sessions have a Selected Company');
+  if (!isCandidate && candidateCompany) throw new Error('loginAs: only Candidates have a stored Company');
+  const storedCompany = candidateCompany ? { company: candidateCompany } : {};
   const id = randomUUID().slice(0, 8);
   const email = `${role}-${id}@example.com`;
   const mobile = randomMobile();
@@ -44,24 +49,25 @@ export const loginAs = async (
     mobile,
     password: await hashPassword(PASSWORD),
     role,
-    ...candidateCompany,
+    ...storedCompany,
   });
 
   const profile =
-    role === Role.CANDIDATE
+    isCandidate
       ? await CandidateProfileModel.create({
           user: user._id,
           firstName: 'Test',
           lastName: 'Candidate',
           email,
           mobile,
-          ...candidateCompany,
+          ...storedCompany,
           ...profileOverrides,
         })
       : null;
 
   const agent = request.agent(getTestServer());
-  if (role !== Role.CANDIDATE && company) agent.set(SELECTED_COMPANY_HEADER, company);
+  const header = selectedCompany === undefined ? 'yesdoc' : selectedCompany;
+  if (!isCandidate && header) agent.set(SELECTED_COMPANY_HEADER, header);
   const res = await agent.post('/api/auth/login').send({ email, password: PASSWORD });
   if (res.status !== 200) {
     throw new Error(`loginAs(${role}) failed: ${res.status} ${JSON.stringify(res.body)}`);

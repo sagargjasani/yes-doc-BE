@@ -28,7 +28,7 @@ describe('adding a Candidate', () => {
   it.each(['yesdoc', 'figo'] as const)(
     'adds them to the Selected Company (%s) and returns their profile',
     async (company) => {
-      const staff = (await loginAs(Role.ADMIN, {}, { company })).agent;
+      const staff = (await loginAs(Role.ADMIN, {}, { selectedCompany: company })).agent;
       const candidate = await newCandidate();
 
       const res = await staff.post(ADD_CANDIDATE).send(candidate);
@@ -51,7 +51,7 @@ describe('adding a Candidate', () => {
     ['empty', ''],
     ['not exactly a key', 'Figo'],
   ])('is rejected when the Selected Company is %s, and creates nothing', async (_, header) => {
-    const staff = (await loginAs(Role.ADMIN, {}, { company: null })).agent;
+    const staff = (await loginAs(Role.ADMIN, {}, { selectedCompany: null })).agent;
     const candidate = await newCandidate();
 
     const req = staff.post(ADD_CANDIDATE);
@@ -64,7 +64,7 @@ describe('adding a Candidate', () => {
   });
 
   it('takes the Company from the Selected Company, never from the form', async () => {
-    const staff = (await loginAs(Role.ADMIN, {}, { company: 'yesdoc' })).agent;
+    const staff = (await loginAs(Role.ADMIN, {}, { selectedCompany: 'yesdoc' })).agent;
     const candidate = await newCandidate();
 
     const res = await staff.post(ADD_CANDIDATE).send({ ...candidate, company: 'figo' });

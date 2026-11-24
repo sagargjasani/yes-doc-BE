@@ -9,7 +9,7 @@ const myCompanies = async (agent: Awaited<ReturnType<typeof loginAs>>['agent']) 
 
 describe("a Candidate's Company", () => {
   it('is their own, whatever Company their session sends', async () => {
-    const { agent } = await loginAs(Role.CANDIDATE, {}, { company: 'figo' });
+    const { agent } = await loginAs(Role.CANDIDATE, {}, { candidateCompany: 'figo' });
 
     const res = await agent.get('/api/candidates/me').set(SELECTED_COMPANY_HEADER, 'yesdoc');
 
@@ -18,7 +18,7 @@ describe("a Candidate's Company", () => {
   });
 
   it('is not changed by the Candidate submitting their application form', async () => {
-    const { agent } = await loginAs(Role.CANDIDATE, {}, { company: 'figo' });
+    const { agent } = await loginAs(Role.CANDIDATE, {}, { candidateCompany: 'figo' });
 
     const res = await agent
       .put('/api/candidates/submit-application-form')
@@ -30,7 +30,7 @@ describe("a Candidate's Company", () => {
   });
 
   it('is not changed by the Candidate editing their account', async () => {
-    const { agent } = await loginAs(Role.CANDIDATE, {}, { company: 'figo' });
+    const { agent } = await loginAs(Role.CANDIDATE, {}, { candidateCompany: 'figo' });
 
     const res = await agent.patch('/api/auth/profile').send({ company: 'yesdoc', firstName: 'Amara' });
 
@@ -39,8 +39,8 @@ describe("a Candidate's Company", () => {
   });
 
   it('is not changed by staff editing the Candidate, whatever their Selected Company', async () => {
-    const candidate = await loginAs(Role.CANDIDATE, {}, { company: 'figo' });
-    const staff = (await loginAs(Role.ADMIN, {}, { company: 'yesdoc' })).agent;
+    const candidate = await loginAs(Role.CANDIDATE, {}, { candidateCompany: 'figo' });
+    const staff = (await loginAs(Role.ADMIN, {}, { selectedCompany: 'yesdoc' })).agent;
 
     const profileEdit = await staff
       .put(`/api/candidates/${candidate.profile!._id}`)
@@ -60,7 +60,7 @@ describe("a Candidate's Company", () => {
 // Until the backfill gives every existing Candidate a Company, some have none.
 describe('a Candidate added before Companies existed', () => {
   it('has no Company to show, and their session cannot give them one', async () => {
-    const { agent } = await loginAs(Role.CANDIDATE, {}, { company: null });
+    const { agent } = await loginAs(Role.CANDIDATE, {}, { candidateCompany: null });
 
     const submit = await agent
       .put('/api/candidates/submit-application-form')
@@ -77,8 +77,8 @@ describe('a Candidate added before Companies existed', () => {
   });
 
   it('can be viewed and edited by staff, and staff cannot give them a Company', async () => {
-    const { profile } = await loginAs(Role.CANDIDATE, {}, { company: null });
-    const staff = (await loginAs(Role.COMPLIANCE, {}, { company: 'figo' })).agent;
+    const { profile } = await loginAs(Role.CANDIDATE, {}, { candidateCompany: null });
+    const staff = (await loginAs(Role.COMPLIANCE, {}, { selectedCompany: 'figo' })).agent;
 
     const edit = await staff.put(`/api/candidates/${profile!._id}`).send({ company: 'figo', location: 'York' });
 
