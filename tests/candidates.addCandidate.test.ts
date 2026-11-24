@@ -3,6 +3,7 @@ import { env } from '../src/config/env';
 import { Role } from '../src/models/User.model';
 import UserModel from '../src/models/User.model';
 import CandidateProfileModel from '../src/models/CandidateProfile.model';
+import { SELECTED_COMPANY_HEADER } from '../src/middlewares/company.middleware';
 import { loginAs } from './helpers/auth';
 import { getTestServer } from './helpers/server';
 
@@ -54,7 +55,7 @@ describe('adding a Candidate', () => {
     const candidate = await newCandidate();
 
     const req = staff.post(ADD_CANDIDATE);
-    if (header !== undefined) req.set('X-Company', header);
+    if (header !== undefined) req.set(SELECTED_COMPANY_HEADER, header);
     const res = await req.send(candidate);
 
     expect(res.status).toBe(400);
@@ -89,17 +90,17 @@ describe('adding a Candidate', () => {
       .options(ADD_CANDIDATE)
       .set('Origin', env.FRONTEND_URL)
       .set('Access-Control-Request-Method', 'POST')
-      .set('Access-Control-Request-Headers', 'content-type,x-company');
+      .set('Access-Control-Request-Headers', `content-type,${SELECTED_COMPANY_HEADER.toLowerCase()}`);
 
     expect(preflight.status).toBe(204);
-    expect(preflight.headers['access-control-allow-headers']).toMatch(/\bx-company\b/i);
+    expect(preflight.headers['access-control-allow-headers']).toMatch(new RegExp(`\\b${SELECTED_COMPANY_HEADER}\\b`, 'i'));
   });
 
   it('ignores the header from a Candidate session, so a Candidate cannot add anyone', async () => {
     const { agent: candidateSession } = await loginAs(Role.CANDIDATE);
     const candidate = await newCandidate();
 
-    const res = await candidateSession.post(ADD_CANDIDATE).set('X-Company', 'figo').send(candidate);
+    const res = await candidateSession.post(ADD_CANDIDATE).set(SELECTED_COMPANY_HEADER, 'figo').send(candidate);
 
     expect(res.status).toBe(400);
     expect(await UserModel.countDocuments({ email: candidate.email })).toBe(0);

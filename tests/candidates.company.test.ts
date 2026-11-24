@@ -1,4 +1,5 @@
 import { Role } from '../src/models/User.model';
+import { SELECTED_COMPANY_HEADER } from '../src/middlewares/company.middleware';
 import { loginAs } from './helpers/auth';
 
 const myCompanies = async (agent: Awaited<ReturnType<typeof loginAs>>['agent']) => ({
@@ -10,7 +11,7 @@ describe("a Candidate's Company", () => {
   it('is their own, whatever Company their session sends', async () => {
     const { agent } = await loginAs(Role.CANDIDATE, {}, { company: 'figo' });
 
-    const res = await agent.get('/api/candidates/me').set('X-Company', 'yesdoc');
+    const res = await agent.get('/api/candidates/me').set(SELECTED_COMPANY_HEADER, 'yesdoc');
 
     expect(res.status).toBe(200);
     expect(res.body.data.company).toBe('figo');
@@ -21,7 +22,7 @@ describe("a Candidate's Company", () => {
 
     const res = await agent
       .put('/api/candidates/submit-application-form')
-      .set('X-Company', 'yesdoc')
+      .set(SELECTED_COMPANY_HEADER, 'yesdoc')
       .send({ company: 'yesdoc', niNumber: 'QQ123456C' });
 
     expect(res.status).toBe(200);
@@ -63,9 +64,9 @@ describe('a Candidate added before Companies existed', () => {
 
     const submit = await agent
       .put('/api/candidates/submit-application-form')
-      .set('X-Company', 'figo')
+      .set(SELECTED_COMPANY_HEADER, 'figo')
       .send({ company: 'figo', niNumber: 'QQ123456C' });
-    const accountEdit = await agent.patch('/api/auth/profile').set('X-Company', 'figo').send({ company: 'figo' });
+    const accountEdit = await agent.patch('/api/auth/profile').set(SELECTED_COMPANY_HEADER, 'figo').send({ company: 'figo' });
 
     expect(submit.status).toBe(200);
     expect(accountEdit.status).toBe(200);
