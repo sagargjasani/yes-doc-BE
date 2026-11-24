@@ -13,6 +13,9 @@ interface LoginOptions {
   /**
    * Staff: the Selected Company the agent sends on every request, as the staff app does.
    * Defaults to `yesdoc`, the app's default; `null` sends no header.
+   *
+   * Candidates: the Company on their account and profile. Defaults to none, like the Candidates
+   * added before Companies existed. The agent sends no header, as the app sends none for them.
    */
   company?: CompanyKey | null;
 }
@@ -24,8 +27,9 @@ interface LoginOptions {
 export const loginAs = async (
   role: Role,
   profileOverrides: Partial<CandidateProfile> = {},
-  { company = 'yesdoc' }: LoginOptions = {}
+  { company = role === Role.CANDIDATE ? null : 'yesdoc' }: LoginOptions = {}
 ) => {
+  const candidateCompany = role === Role.CANDIDATE && company ? { company } : {};
   const id = randomUUID().slice(0, 8);
   const email = `${role}-${id}@example.com`;
   const mobile = `07${Math.floor(Math.random() * 1e9).toString().padStart(9, '0')}`;
@@ -37,6 +41,7 @@ export const loginAs = async (
     mobile,
     password: await hashPassword(PASSWORD),
     role,
+    ...candidateCompany,
   });
 
   const profile =
@@ -47,6 +52,7 @@ export const loginAs = async (
           lastName: 'Candidate',
           email,
           mobile,
+          ...candidateCompany,
           ...profileOverrides,
         })
       : null;

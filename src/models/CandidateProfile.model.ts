@@ -26,7 +26,8 @@ export class CandidateProfile extends TimeStamps {
 
   // Same Company as the Candidate's account, stamped when staff add them. Candidates added before
   // Companies existed have none: required only on the add Candidate path for now.
-  @prop({ type: () => String, enum: COMPANY_KEYS })
+  // Immutable: once the profile exists, no save or update changes it, including from none to one.
+  @prop({ type: () => String, enum: COMPANY_KEYS, immutable: true })
   public company?: CompanyKey;
 
   @prop({ type: () => String, required: true, trim: true, set: formatName })

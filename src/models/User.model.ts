@@ -43,7 +43,8 @@ export class User extends TimeStamps {
 
   // A Candidate's Company, stamped when staff add them. Staff accounts have none, and neither do
   // Candidates added before Companies existed: required only on the add Candidate path for now.
-  @prop({ type: () => String, enum: COMPANY_KEYS })
+  // Immutable: once the account exists, no save or update changes it, including from none to one.
+  @prop({ type: () => String, enum: COMPANY_KEYS, immutable: true })
   public company?: CompanyKey;
 }
 
