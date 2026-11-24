@@ -64,7 +64,8 @@ export function processDirectory(dirPath: string) {
 }
 
 if (require.main === module) {
-  const targetDir = process.argv[2] || path.join(__dirname, 'profiles');
+  // Every Company's templates by default: the tag fails to compile in any template, not only Profiles
+  const targetDir = process.argv[2] || path.join(__dirname, 'templates');
   console.log(`Scanning directory for docx templates: ${targetDir}`);
   processDirectory(targetDir);
 }

@@ -22,6 +22,39 @@ interface CompanyDefinition {
   emailAssetBaseUrl: string;
   emailTheme: EmailTheme;
   mailbox: Mailbox;
+  generatedFiles: GeneratedFilesManifest;
+}
+
+/**
+ * A Company's manifest: the Word templates it generates its Candidates' files from. Each Company
+ * has its own folder and its own lists, which may differ in length and content from the other's.
+ */
+export interface GeneratedFilesManifest {
+  /** The Company's template folder, relative to the backend's working directory. */
+  folder: string;
+  /** The Forms generated when a Candidate's application is approved. */
+  forms: readonly GeneratedFile[];
+  /** The Profiles generated for compliance. */
+  profiles: readonly GeneratedFile[];
+  /** The template an approved Reference Form is generated from, in the folder. */
+  referenceForm: string;
+}
+
+/** The lists of files in a manifest. */
+export type GeneratedFileList = 'forms' | 'profiles';
+
+export interface GeneratedFile {
+  /**
+   * The template's path in the Company's folder, with exactly the letter case of the file on disk:
+   * the Linux host does not ignore case as macOS does.
+   */
+  template: string;
+  /** The key of the stored Document. */
+  documentName: string;
+  /** The name staff and Candidates see, and download the file as. */
+  originalName: string;
+  /** The file name in the Document's storage key. */
+  s3FileName: string;
 }
 
 /** The mailbox a Company's emails are sent through, and who they say they are from. */
@@ -131,6 +164,94 @@ export const COMPANIES = {
         clientSecret: env.SMTP_OAUTH_CLIENT_SECRET,
       }),
     },
+    generatedFiles: {
+      folder: './src/assets/templates/yesdoc',
+      forms: [
+        {
+          template: 'applicationForms/Application-Form.docx',
+          documentName: 'ApplicationForm',
+          originalName: 'Application Form.docx',
+          s3FileName: 'Application Form.docx',
+        },
+        {
+          template: 'applicationForms/Agency-Handbook.docx',
+          documentName: 'AgencyHandbook',
+          originalName: 'Agency Handbook.docx',
+          s3FileName: 'Agency Handbook.docx',
+        },
+        {
+          template: 'applicationForms/Clinical-and-Medication-Scenerios-Assesment.docx',
+          documentName: 'ClinicalAndMedicationSceneriosAssesment',
+          originalName: 'Clinical And Medication Scenerios Assesment.docx',
+          s3FileName: 'Clinical And Medication Scenerios Assesment.docx',
+        },
+        {
+          template: 'applicationForms/Fitness-to-Work.docx',
+          documentName: 'FitnessToWork',
+          originalName: 'Fitness to Work.docx',
+          s3FileName: 'Fitness to Work.docx',
+        },
+        {
+          template: 'applicationForms/GDPR-Agreement.docx',
+          documentName: 'GDPRAgreement',
+          originalName: 'GDPR Agreement.docx',
+          s3FileName: 'GDPR Agreement.docx',
+        },
+        {
+          template: 'applicationForms/Job-Description.docx',
+          documentName: 'JobDescription',
+          originalName: 'Job Description.docx',
+          s3FileName: 'Job Description.docx',
+        },
+        {
+          template: 'applicationForms/Key-Information-Document.docx',
+          documentName: 'KeyInformationDocument',
+          originalName: 'Key Information Document.docx',
+          s3FileName: 'Key Information Document.docx',
+        },
+        {
+          template: 'applicationForms/Night-Worker-Health-Assessment.docx',
+          documentName: 'NightWorkerHealthAssessment',
+          originalName: 'Night Worker Health Assessment.docx',
+          s3FileName: 'Night Worker Health Assessment.docx',
+        },
+        {
+          template: 'applicationForms/Terms-of-Engagement.docx',
+          documentName: 'TermsOfEngagement',
+          originalName: 'Terms of Engagement.docx',
+          s3FileName: 'Terms of Engagement.docx',
+        },
+      ],
+      // Every Profile template shares one data contract: fullName, fullAddress, dateOfBirth,
+      // dbsNumber, appliedFor, experiences[], trainings.<key>.{name,date} and images.<key>.
+      profiles: [
+        {
+          template: 'profiles/Clarity-Staff-Profile_-_Care_UK_Care_Profile_Template_updated_May_2026.docx',
+          documentName: 'ClarityStaffProfile',
+          originalName: 'Clarity Staff Profile.docx',
+          s3FileName: 'Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Eden_Future_Clarity_Staff_Profile_2025.docx',
+          documentName: 'EdenFutureClarityStaffProfile',
+          originalName: 'Eden Future Clarity Staff Profile.docx',
+          s3FileName: 'Eden Future Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/MID056_BestLives_Staff_Profile_V2_Oct_2025.docx',
+          documentName: 'BestLivesStaffProfile',
+          originalName: 'BestLives Staff Profile.docx',
+          s3FileName: 'BestLives Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Swanton_Clarity_Staff_Profile.docx',
+          documentName: 'SwantonClarityStaffProfile',
+          originalName: 'Swanton Clarity Staff Profile.docx',
+          s3FileName: 'Swanton Clarity Staff Profile.docx',
+        },
+      ],
+      referenceForm: 'referenceForm/Reference-Form.docx',
+    },
   },
   figo: {
     displayName: 'Figo',
@@ -172,6 +293,96 @@ export const COMPANIES = {
         clientId: env.FIGO_SMTP_OAUTH_CLIENT_ID,
         clientSecret: env.FIGO_SMTP_OAUTH_CLIENT_SECRET,
       }),
+    },
+    // PLACEHOLDER: Figo's manifest and its template folder are copies of Yes Doc's, and the
+    // templates still carry Yesdoc Healthcare's name, address and phone. Replace both with Figo's
+    // own before Figo Candidates are sent any generated file. Changing them never affects Yes Doc.
+    generatedFiles: {
+      folder: './src/assets/templates/figo',
+      forms: [
+        {
+          template: 'applicationForms/Application-Form.docx',
+          documentName: 'ApplicationForm',
+          originalName: 'Application Form.docx',
+          s3FileName: 'Application Form.docx',
+        },
+        {
+          template: 'applicationForms/Agency-Handbook.docx',
+          documentName: 'AgencyHandbook',
+          originalName: 'Agency Handbook.docx',
+          s3FileName: 'Agency Handbook.docx',
+        },
+        {
+          template: 'applicationForms/Clinical-and-Medication-Scenerios-Assesment.docx',
+          documentName: 'ClinicalAndMedicationSceneriosAssesment',
+          originalName: 'Clinical And Medication Scenerios Assesment.docx',
+          s3FileName: 'Clinical And Medication Scenerios Assesment.docx',
+        },
+        {
+          template: 'applicationForms/Fitness-to-Work.docx',
+          documentName: 'FitnessToWork',
+          originalName: 'Fitness to Work.docx',
+          s3FileName: 'Fitness to Work.docx',
+        },
+        {
+          template: 'applicationForms/GDPR-Agreement.docx',
+          documentName: 'GDPRAgreement',
+          originalName: 'GDPR Agreement.docx',
+          s3FileName: 'GDPR Agreement.docx',
+        },
+        {
+          template: 'applicationForms/Job-Description.docx',
+          documentName: 'JobDescription',
+          originalName: 'Job Description.docx',
+          s3FileName: 'Job Description.docx',
+        },
+        {
+          template: 'applicationForms/Key-Information-Document.docx',
+          documentName: 'KeyInformationDocument',
+          originalName: 'Key Information Document.docx',
+          s3FileName: 'Key Information Document.docx',
+        },
+        {
+          template: 'applicationForms/Night-Worker-Health-Assessment.docx',
+          documentName: 'NightWorkerHealthAssessment',
+          originalName: 'Night Worker Health Assessment.docx',
+          s3FileName: 'Night Worker Health Assessment.docx',
+        },
+        {
+          template: 'applicationForms/Terms-of-Engagement.docx',
+          documentName: 'TermsOfEngagement',
+          originalName: 'Terms of Engagement.docx',
+          s3FileName: 'Terms of Engagement.docx',
+        },
+      ],
+      // Every Profile template shares Yes Doc's data contract (see Yes Doc's profiles above).
+      profiles: [
+        {
+          template: 'profiles/Clarity-Staff-Profile_-_Care_UK_Care_Profile_Template_updated_May_2026.docx',
+          documentName: 'ClarityStaffProfile',
+          originalName: 'Clarity Staff Profile.docx',
+          s3FileName: 'Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Eden_Future_Clarity_Staff_Profile_2025.docx',
+          documentName: 'EdenFutureClarityStaffProfile',
+          originalName: 'Eden Future Clarity Staff Profile.docx',
+          s3FileName: 'Eden Future Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/MID056_BestLives_Staff_Profile_V2_Oct_2025.docx',
+          documentName: 'BestLivesStaffProfile',
+          originalName: 'BestLives Staff Profile.docx',
+          s3FileName: 'BestLives Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Swanton_Clarity_Staff_Profile.docx',
+          documentName: 'SwantonClarityStaffProfile',
+          originalName: 'Swanton Clarity Staff Profile.docx',
+          s3FileName: 'Swanton Clarity Staff Profile.docx',
+        },
+      ],
+      referenceForm: 'referenceForm/Reference-Form.docx',
     },
   },
 } as const satisfies Record<string, CompanyDefinition>;

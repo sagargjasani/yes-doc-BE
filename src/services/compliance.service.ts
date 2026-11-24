@@ -8,7 +8,8 @@ import {
   TrainingType,
 } from '../models/CandidateTrainings.model';
 import DocumentModel, { DocumentCategory } from '../models/Document.model';
-import { complianceFormsList, ComplianceFormDefinition } from '../constants/complianceFormsList';
+import { CompanyKey } from '../config/companies';
+import { generatedFileTemplates, GeneratedFileTemplate } from './generatedFiles.service';
 import { candidateTrainingService } from './candidateTraining.service';
 import PizZip from 'pizzip';
 import { imageSize } from 'image-size';
@@ -155,31 +156,39 @@ export const buildComplianceRenderData = (
   trainings: buildTrainings(trainings),
 });
 
-/** Required Document keys used by `{%images.<key>}` tags across every staff profile template. */
-const scanEvidenceImageKeys = async (): Promise<string[]> => {
+/** Required Document keys used by `{%images.<key>}` tags across a Company's Profile templates. */
+const scanEvidenceImageKeys = async (company: CompanyKey): Promise<string[]> => {
   const keys = new Set<string>();
-  for (const form of complianceFormsList) {
-    const zip = new PizZip(await fse.readFile(form.templatePath));
+  for (const { templatePath } of await generatedFileTemplates(company, 'profiles')) {
+    const zip = new PizZip(await fse.readFile(templatePath));
     const text = zip.file('word/document.xml')!.asText().replace(/<[^>]+>/g, '');
     for (const [, key] of text.matchAll(/\{%images\.(\w+)\}/g)) keys.add(key);
   }
   return [...keys];
 };
 
-// The templates only change with a deploy, so they are scanned once per process.
-let evidenceImageKeys: Promise<string[]> | null = null;
-const getEvidenceImageKeys = () => (evidenceImageKeys ??= scanEvidenceImageKeys());
+// The templates only change with a deploy, so each Company's are scanned once per process. A
+// failed scan is not kept, so it is retried on the next generation.
+const evidenceImageKeys = new Map<CompanyKey, Promise<string[]>>();
+const getEvidenceImageKeys = (company: CompanyKey) => {
+  if (!evidenceImageKeys.has(company)) {
+    const scan = scanEvidenceImageKeys(company);
+    scan.catch(() => evidenceImageKeys.delete(company));
+    evidenceImageKeys.set(company, scan);
+  }
+  return evidenceImageKeys.get(company)!;
+};
 
 /**
- * Downloads the Candidate Documents the templates show as evidence and turns each into an
- * embeddable image: PNG/JPG as-is, PDFs as a render of their first page.
+ * Downloads the Candidate Documents the Company's Profile templates show as evidence and turns
+ * each into an embeddable image: PNG/JPG as-is, PDFs as a render of their first page.
  * Any failure aborts generation, so a Profile never silently lacks evidence.
  */
-export const buildEvidenceImages = async (candidateId: string): Promise<EvidenceImages> => {
+export const buildEvidenceImages = async (candidateId: string, company: CompanyKey): Promise<EvidenceImages> => {
   const documents = await DocumentModel.find({
     candidate: candidateId,
     category: DocumentCategory.DOCUMENT,
-    documentName: { $in: await getEvidenceImageKeys() },
+    documentName: { $in: await getEvidenceImageKeys(company) },
   });
 
   const images: EvidenceImages = new Map();
@@ -214,7 +223,7 @@ const fitEvidenceImage = (image: Buffer): [number, number] => {
 };
 
 const renderTemplate = async (
-  form: ComplianceFormDefinition,
+  form: GeneratedFileTemplate,
   renderData: ComplianceRenderData,
   evidenceImages: EvidenceImages
 ): Promise<Buffer> => {
@@ -239,7 +248,7 @@ const renderTemplate = async (
 };
 
 /**
- * Generates every staff profile document for a candidate:
+ * Generates every Profile in the Candidate's Company's manifest, whoever asks:
  * renders each template, writes it to ./temps/<candidateId>/, uploads it to S3
  * and upserts the matching Document record.
  */
@@ -251,9 +260,10 @@ export const generateComplianceForms = async (
     throw new AppError('Candidate profile not found', 404);
   }
 
+  const profiles = await generatedFileTemplates(profile.company, 'profiles');
   const trainings = await candidateTrainingService.getCandidateTrainings(candidateId);
   // Built before anything is uploaded, so a failure here leaves no partial set of Profiles.
-  const evidenceImages = await buildEvidenceImages(candidateId);
+  const evidenceImages = await buildEvidenceImages(candidateId, profile.company);
   const renderData = {
     ...buildComplianceRenderData(profile, trainings),
     images: Object.fromEntries([...evidenceImages.keys()].map((key) => [key, key])),
@@ -266,7 +276,7 @@ export const generateComplianceForms = async (
 
   const files: GeneratedComplianceForm[] = [];
 
-  for (const form of complianceFormsList) {
+  for (const form of profiles) {
     const docxBuffer = await renderTemplate(form, renderData, evidenceImages);
 
     const tempPath = path.join(tempDirectory, form.s3FileName);

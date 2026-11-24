@@ -14,6 +14,7 @@ import { sendEmail } from '../emails/send';
 import { REFERENCE_FORM_LINK_DAYS } from '../constants/linkExpiry';
 import logger from '../utils/logger';
 import { CompanyKey } from '../config/companies';
+import { referenceFormTemplatePath } from './generatedFiles.service';
 
 dayjs.extend(customParseFormat);
 
@@ -321,6 +322,9 @@ export const approveReferenceForm = async (formId: string) => {
 
   // Try generating populated docx for the reference form similar to candidate.service.ts
   try {
+    // The Reference Form's Company is its Candidate's, copied when it was created
+    const referenceFormTemplate = await referenceFormTemplatePath(refForm.company);
+
     const singatureKey = await DocumentModel.findOne({
       candidate: candidateId,
       documentName: `reference-${refForm.refereeIndex}-signature`
@@ -341,7 +345,7 @@ export const approveReferenceForm = async (formId: string) => {
 
 
     const docxBuffer = await generateDocx({
-      templatePath: './src/assets/referenceForm/reference-form.docx',
+      templatePath: referenceFormTemplate,
       data: renderData,
     });
 
@@ -380,6 +384,8 @@ export const approveReferenceForm = async (formId: string) => {
 
   } catch (err) {
     logger.error('Error generating approved reference form docx', err);
+    // Staff are told it failed, e.g. a missing template, never that the Reference Form was approved
+    throw err;
   }
 
 };

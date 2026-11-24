@@ -1,11 +1,18 @@
+import path from 'node:path';
+import fse from 'fs-extra';
 import type TestAgent from 'supertest/lib/agent';
 import { Role } from '../../src/models/User.model';
+import { downloadS3File } from '../../src/services/s3.service';
 import { DocumentCategory } from '../../src/models/Document.model';
 import type { DocumentChecklist } from '../../src/services/candidateDocument.service';
 import type { CompanyKey } from '../../src/config/companies';
 import { loginAs } from './auth';
 
 export const APPROVED = { applicationStatus: 'APPLICATION_FORM_APPROVED' };
+
+/** Every file downloaded from S3 is a small PNG, e.g. a signature. */
+export const serveImagesFromS3 = () =>
+  jest.mocked(downloadS3File).mockResolvedValue(fse.readFileSync(path.join(__dirname, '..', 'fixtures', 'image.png')));
 
 interface UploadOptions {
   mimeType?: string;

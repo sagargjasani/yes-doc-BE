@@ -14,7 +14,7 @@ import fse from "fs-extra";
 import { downloadS3File, generatePresignedGetUrl, uploadS3File, getCandidateS3Key } from './s3.service';
 import { formatDates } from '../utils/formatters';
 import { generateDocx } from '../utils/docx';
-import { applicationFormsList } from '../constants/applicationFormsList';
+import { generatedFileTemplates } from './generatedFiles.service';
 import { CompanyKey } from '../config/companies';
 import { assertCandidateContactFree } from './contactUniqueness.service';
 
@@ -164,6 +164,9 @@ export class CandidateService {
         throw new AppError('Candidate profile not found', 404);
       }
 
+      // The Candidate's Company's Forms, whoever approves
+      const forms = await generatedFileTemplates(profile.company, 'forms');
+
       const singatureKey = await DocumentModel.findOne({
         candidate: id,
         documentName: 'signature'
@@ -185,7 +188,7 @@ export class CandidateService {
       });
 
 
-      for (const form of applicationFormsList) {
+      for (const form of forms) {
         const docxBuffer = await generateDocx({
           templatePath: form.templatePath,
           data: profileData,
