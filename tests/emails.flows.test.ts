@@ -37,7 +37,6 @@ describe('emails to Candidates', () => {
     ]);
   });
 
-  // Adding a Candidate sends the same invite, but runs in a transaction the in-memory test DB can't host.
   it('invites a Candidate to set a password', async () => {
     const { user } = await loginAs(Role.CANDIDATE);
     const consultant = (await loginAs(Role.CONSULTANT)).agent;

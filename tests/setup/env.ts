@@ -5,8 +5,11 @@ if (!baseUri) {
   throw new Error('MONGO_BASE_URI is not set: tests must run through jest globalSetup');
 }
 
-// One database per worker keeps parallel test files apart.
-process.env.MONGO_URI = `${baseUri.replace(/\/$/, '')}/hey-doc-test-${process.env.JEST_WORKER_ID ?? '1'}`;
+// One database per worker keeps parallel test files apart. The database name goes in the path,
+// ahead of the replica set's `?replicaSet=` query, so build it as a URL rather than appending.
+const mongoUri = new URL(baseUri);
+mongoUri.pathname = `/hey-doc-test-${process.env.JEST_WORKER_ID ?? '1'}`;
+process.env.MONGO_URI = mongoUri.toString();
 process.env.NODE_ENV = 'test';
 
 // Fake AWS credentials so nothing can reach real S3 even if a call slips past the mocks.

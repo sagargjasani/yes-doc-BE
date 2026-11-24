@@ -33,8 +33,6 @@ describe('self-registration', () => {
     }
   );
 
-  // The removed endpoint wrote in a transaction, which the standalone in-memory test DB can't host,
-  // so this one only tells a restored endpoint apart on a replica set. The 404s above catch it here.
   it('leaves no account to log in with and no Candidate for staff to find', async () => {
     const staff = (await loginAs(Role.ADMIN)).agent;
 
