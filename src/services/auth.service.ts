@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import crypto from 'crypto';
 import UserModel from '../models/User.model';
+import type { CompanyKey } from '../config/companies';
 import {
   LoginDto,
   ForgotPasswordDto,
@@ -13,10 +14,12 @@ import { AppError } from '../utils/AppError';
 import { sendPasswordResetEmail } from '../emails/accountEmails';
 import { PASSWORD_RESET_LINK_HOURS } from '../constants/linkExpiry';
 import { assertContactFreeFor } from './contactUniqueness.service';
+import { companyOfAccount, findAccountOnSite } from './accountCompany.service';
 
 export class AuthService {
-  async login(data: LoginDto) {
-    const user = await UserModel.findOne({ email: data.email }).select('+password');
+  /** Logs in to the account `data.email` reaches on `siteCompany`'s web address (see findAccountOnSite). */
+  async login(data: LoginDto, siteCompany: CompanyKey) {
+    const user = await findAccountOnSite(data.email, siteCompany, '+password');
     if (!user) {
       throw new AppError('Invalid email or password', 401);
     }
@@ -36,8 +39,9 @@ export class AuthService {
     return userResponse;
   }
 
-  async forgotPassword(data: ForgotPasswordDto) {
-    const user = await UserModel.findOne({ email: data.email });
+  /** Emails a reset link for the account `data.email` reaches on `siteCompany`'s web address (see findAccountOnSite). */
+  async forgotPassword(data: ForgotPasswordDto, siteCompany: CompanyKey) {
+    const user = await findAccountOnSite(data.email, siteCompany);
     if (!user || user.isActive === false) {
       // Do not reveal if user exists or is inactive
       return;
@@ -53,8 +57,9 @@ export class AuthService {
     await sendPasswordResetEmail(user, resetToken);
   }
 
-  async resetPassword(data: ResetPasswordDto) {
-    const hash = crypto.createHash('sha256').update(data.token).digest('hex');
+  /** The account a live set-password or reset-password link is for, from the token in the link. */
+  private async accountWithPasswordToken(token: string) {
+    const hash = crypto.createHash('sha256').update(token).digest('hex');
 
     const user = await UserModel.findOne({
       resetPasswordToken: hash,
@@ -69,10 +74,27 @@ export class AuthService {
       throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
     }
 
+    return user;
+  }
+
+  /**
+   * The Company of the account a set-password or reset-password link is for, whichever web address
+   * the link was opened on, so its page can move to that Company's. Leaves the link usable.
+   */
+  async passwordLinkCompany(token: string) {
+    return companyOfAccount(await this.accountWithPasswordToken(token));
+  }
+
+  /** Sets the password of the account the link is for, and returns that account's Company. */
+  async resetPassword(data: ResetPasswordDto) {
+    const user = await this.accountWithPasswordToken(data.token);
+
     user.password = await hashPassword(data.password);
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();
+
+    return companyOfAccount(user);
   }
 
   async updateProfile(userId: string, data: UpdateProfileDto) {

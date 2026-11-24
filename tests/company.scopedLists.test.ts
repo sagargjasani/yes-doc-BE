@@ -8,6 +8,7 @@ import { notificationService } from '../src/services/notification.service';
 import { candidateIn, loginAs, staffIn } from './helpers/auth';
 import { upload } from './helpers/documents';
 import { REFEREE, sendReferenceRequest, submitReferenceForm } from './helpers/references';
+import { otherCompanyThan } from './helpers/companies';
 
 /** What staff in each Company get from GET `path`: the ids of the rows in `data`. */
 const rowIdsPerCompany = async (path: string) => {
@@ -19,8 +20,6 @@ const rowIdsPerCompany = async (path: string) => {
   }
   return perCompany;
 };
-
-const otherCompanyThan = (company: CompanyKey) => COMPANY_KEYS.find((key) => key !== company)!;
 
 describe('every scoped list', () => {
   const SCOPED_LISTS = [
@@ -102,8 +101,8 @@ describe('submitted Reference Forms', () => {
    */
   const submittedReferenceFormIn = async (company: CompanyKey) => {
     const candidate = await candidateIn(company, REFEREE);
-    const { formId, token } = await sendReferenceRequest(await staffIn(otherCompanyThan(company)), candidate.id);
-    const submitted = await submitReferenceForm(token, { positionHeld: 'Senior Carer' });
+    const { formId, token, referee } = await sendReferenceRequest(await staffIn(otherCompanyThan(company)), candidate.id);
+    const submitted = await submitReferenceForm(referee, token, { positionHeld: 'Senior Carer' });
     expect(submitted.status).toBe(200);
     return formId;
   };

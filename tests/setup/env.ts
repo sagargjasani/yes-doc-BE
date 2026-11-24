@@ -25,6 +25,11 @@ process.env.FIGO_FRONTEND_URL = 'https://app.figo.test';
 process.env.EMAIL_ASSET_BASE_URL = 'https://assets.yesdoc.test/email';
 process.env.FIGO_EMAIL_ASSET_BASE_URL = 'https://assets.figo.test/email';
 
+// Each Company's API hostname. A request's Host header says which Company's site it is on; the test
+// helpers set it (see visitorOn), and supertest's own 127.0.0.1 is no Company's.
+process.env.API_HOSTNAME = 'api.yesdoc.test';
+process.env.FIGO_API_HOSTNAME = 'api.figo.test';
+
 // Each Company's sender is known and names the Company. Neither Company has a mailbox, so no test
 // can sign in to the real mailbox in the developer's .env; a test that needs a mailbox sets one up.
 process.env.EMAIL_FROM = '"Yesdoc Healthcare" <compliance@yesdoc.test>';

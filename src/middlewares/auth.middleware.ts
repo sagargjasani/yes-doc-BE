@@ -1,16 +1,26 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
 import UserModel, { Role } from '../models/User.model';
+import { companyOfAccount } from '../services/accountCompany.service';
+import { siteCompanyOf } from './company.middleware';
+
+const NOT_LOGGED_IN = 'You are not logged in. Please log in to get access.';
 
 export const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!req.session || !req.session.userId) {
-      return next(new AppError('You are not logged in. Please log in to get access.', 401));
+      return next(new AppError(NOT_LOGGED_IN, 401));
     }
 
     const currentUser = await UserModel.findById(req.session.userId);
     if (!currentUser) {
       return next(new AppError('The user belonging to this session no longer exists.', 401));
+    }
+
+    // The session cookie is host-only, so a browser only returns it to the hostname it was set on.
+    // Should one reach another Company's hostname anyway, the visitor is not logged in there.
+    if (companyOfAccount(currentUser) !== siteCompanyOf(req)) {
+      return next(new AppError(NOT_LOGGED_IN, 401));
     }
 
     if (currentUser.isActive === false) {

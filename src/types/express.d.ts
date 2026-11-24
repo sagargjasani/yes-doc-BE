@@ -8,6 +8,8 @@ declare global {
       user?: Document & User & { _id: any };
       /** Set by requireSelectedCompany; read it with selectedCompanyOf. */
       selectedCompany?: CompanyKey;
+      /** Set by resolveSiteCompany; read it with siteCompanyOf. */
+      siteCompany?: CompanyKey;
     }
   }
 }

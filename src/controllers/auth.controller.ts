@@ -1,9 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import { authService } from '../services/auth.service';
+import { siteCompanyOf } from '../middlewares/company.middleware';
 
 export const login = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await authService.login(req.body);
+    const user = await authService.login(req.body, siteCompanyOf(req));
     
     // Set session
     req.session.userId = user._id.toString();
@@ -34,7 +35,7 @@ export const getMe = (req: Request, res: Response, next: NextFunction) => {
 
 export const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await authService.forgotPassword(req.body);
+    await authService.forgotPassword(req.body, siteCompanyOf(req));
     res.status(200).json({
       status: 'success',
       message: 'If a user with that email exists, a password reset link has been sent.',
@@ -44,12 +45,26 @@ export const forgotPassword = async (req: Request, res: Response, next: NextFunc
   }
 };
 
+/** The Company a set-password or reset-password link belongs to, for its page to move to that Company's address. */
+export const getPasswordLinkCompany = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const company = await authService.passwordLinkCompany(String(req.params.token));
+    res.status(200).json({
+      status: 'success',
+      data: { company },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const resetPassword = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await authService.resetPassword(req.body);
+    const company = await authService.resetPassword(req.body);
     res.status(200).json({
       status: 'success',
       message: 'Password has been reset successfully.',
+      data: { company },
     });
   } catch (error) {
     next(error);

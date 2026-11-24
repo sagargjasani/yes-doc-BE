@@ -1,7 +1,7 @@
 import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
 import { RequestHandler } from 'express';
-import { env } from '../config/env';
+import { WEB_ORIGINS } from '../config/companies';
 import logger from '../utils/logger';
 import UserModel, { User } from '../models/User.model';
 
@@ -16,7 +16,7 @@ let io: Server | null = null;
 export const initSocket = (httpServer: HttpServer, sessionMiddleware: RequestHandler): Server => {
   io = new Server(httpServer, {
     cors: {
-      origin: env.FRONTEND_URL,
+      origin: WEB_ORIGINS,
       credentials: true,
     },
     pingTimeout: 60000,

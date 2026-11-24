@@ -4,6 +4,7 @@ import {
   logout,
   getMe,
   forgotPassword,
+  getPasswordLinkCompany,
   resetPassword,
   updateProfile,
   changePassword,
@@ -27,6 +28,8 @@ router.patch('/profile', requireAuth, validateDto(UpdateProfileDto), updateProfi
 router.post('/change-password', requireAuth, validateDto(ChangePasswordDto), changePassword);
 
 router.post('/forgot-password', validateDto(ForgotPasswordDto), forgotPassword);
+// Set-password links (in invitations) and reset-password links share these endpoints.
+router.get('/reset-password/:token', getPasswordLinkCompany);
 router.post('/reset-password', validateDto(ResetPasswordDto), resetPassword);
 
 export default router;

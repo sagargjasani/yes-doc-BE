@@ -1,6 +1,7 @@
 import { COMPANIES, COMPANY_KEYS, type CompanyKey } from '../src/config/companies';
 import { emailTemplates, type EmailTemplateName } from '../src/emails/registry';
 import { renderEmail } from '../src/emails/render';
+import { otherCompanyThan } from './helpers/companies';
 
 /** Each Company's addresses, as tests/setup/env.ts configures them. */
 const ADDRESSES: Record<CompanyKey, { web: string; assets: string }> = {
@@ -10,8 +11,6 @@ const ADDRESSES: Record<CompanyKey, { web: string; assets: string }> = {
 
 /** Any spelling of each Company's name, including inside its web or asset address. */
 const NAME_PATTERN: Record<CompanyKey, RegExp> = { yesdoc: /yes\s*doc/i, figo: /figo/i };
-
-const otherCompany = (company: CompanyKey) => COMPANY_KEYS.find((key) => key !== company)!;
 
 const templateNames = Object.keys(emailTemplates) as EmailTemplateName[];
 
@@ -89,7 +88,7 @@ describe.each(COMPANY_KEYS)('%s', (company) => {
     });
 
     it('never mentions the other Company: not its name, contact details or addresses', () => {
-      const other = otherCompany(company);
+      const other = otherCompanyThan(company);
       const everything = `${rendered.subject}\n${rendered.html}\n${rendered.text}`;
       const { name, registrationNumber, phone, website, addressLines, signOff } = COMPANIES[other].emailTheme;
       for (const detail of [name, registrationNumber, phone, website, ...addressLines, signOff, ADDRESSES[other].web, ADDRESSES[other].assets]) {

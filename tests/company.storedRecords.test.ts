@@ -88,18 +88,18 @@ describe("Reference Forms and the Documents they produce take the Candidate's Co
   });
 
   it('when the Referee uploads their signature', async () => {
-    const { candidate, token } = await referenceRequested();
+    const { candidate, token, referee } = await referenceRequested();
 
-    const res = await refereeSigns(token);
+    const res = await refereeSigns(referee, token);
 
     expect(res.status).toBe(201);
     expect(await documentCompanies(candidate.id)).toEqual({ 'reference-1-signature': 'figo' });
   });
 
   it('when staff approve the Reference Form and its Document is generated', async () => {
-    const { candidate, staff, formId, token } = await referenceRequested();
-    await refereeSigns(token);
-    await submitReferenceForm(token);
+    const { candidate, staff, formId, token, referee } = await referenceRequested();
+    await refereeSigns(referee, token);
+    await submitReferenceForm(referee, token);
     serveImagesFromS3();
 
     const res = await staff.post(`/api/reference-forms/${formId}/approve`);

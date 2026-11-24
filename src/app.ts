@@ -6,8 +6,10 @@ import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import { env } from './config/env';
+import { WEB_ORIGINS } from './config/companies';
 import logger from './utils/logger';
 import { errorHandler } from './middlewares/errorHandler';
+import { resolveSiteCompany } from './middlewares/company.middleware';
 import { AppError } from './utils/AppError';
 import authRoutes from './routes/auth.routes';
 import commonAttributesRoutes from './routes/commonAttributes.routes';
@@ -35,7 +37,7 @@ app.use(
 
 // Security Middlewares
 app.use(helmet());
-app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
+app.use(cors({ origin: WEB_ORIGINS, credentials: true }));
 
 // Rate Limiting
 const limiter = rateLimit({
@@ -59,6 +61,11 @@ app.use(
     },
   })
 );
+
+// Every API request is on one Company's site, from its hostname. After logging, so a request
+// turned away is in the access log. Health checks and email artwork are outside /api, so they
+// answer on any hostname.
+app.use('/api', resolveSiteCompany);
 
 // Session Middleware with MongoDB
 export const sessionStore = MongoStore.create({ mongoUrl: env.MONGO_URI });

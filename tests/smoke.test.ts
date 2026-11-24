@@ -1,13 +1,11 @@
-import request from 'supertest';
 import UserModel, { Role } from '../src/models/User.model';
-import { loginAs } from './helpers/auth';
-import { getTestServer } from './helpers/server';
+import { loginAs, visitorOn } from './helpers/auth';
 import { sendEmail } from '../src/emails/send';
 import { generatePresignedGetUrl, deleteS3File, getCandidateS3Key } from '../src/services/s3.service';
 
 describe('test harness', () => {
   it('rejects unauthenticated requests', async () => {
-    const res = await request(getTestServer()).get('/api/auth/me');
+    const res = await visitorOn('yesdoc').get('/api/auth/me');
     expect(res.status).toBe(401);
   });
 

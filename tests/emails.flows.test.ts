@@ -7,10 +7,11 @@ import CandidateProfileModel from '../src/models/CandidateProfile.model';
 import ReferenceFormModel from '../src/models/ReferenceForm.model';
 import { sendEmail } from '../src/emails/send';
 import { downloadS3File } from '../src/services/s3.service';
-import { candidateIn, loginAs, randomMobile, staffIn } from './helpers/auth';
+import { candidateIn, loginAs, randomMobile, staffIn, visitorOn } from './helpers/auth';
 import { reviewDocuments, submittedCandidate, upload } from './helpers/documents';
 import { emailsSent } from './helpers/emails';
 import { getTestServer } from './helpers/server';
+import { otherCompanyThan } from './helpers/companies';
 
 const newPerson = (firstName: string) => ({
   firstName,
@@ -19,13 +20,13 @@ const newPerson = (firstName: string) => ({
   mobile: randomMobile(),
 });
 
-const otherThan = (company: CompanyKey) => COMPANY_KEYS.find((key) => key !== company)!;
-
-const forgotPassword = (email: string) => request(getTestServer()).post('/api/auth/forgot-password').send({ email });
+/** Asks for a password reset on `siteCompany`'s web address, the account's own. */
+const forgotPassword = (siteCompany: CompanyKey, email: string) =>
+  visitorOn(siteCompany).post('/api/auth/forgot-password').send({ email });
 
 // Each Candidate's emails are checked while staff have the other Company selected, so an email in
 // the Candidate's Company took it from the Candidate, never from the Selected Company.
-describe.each(COMPANY_KEYS.map((company) => [company, otherThan(company)]))(
+describe.each(COMPANY_KEYS.map((company) => [company, otherCompanyThan(company)]))(
   'emails to a %s Candidate, while staff have %s selected',
   (company, selected) => {
     it('invites them to set a password when staff add them, in the Company they are added to', async () => {
@@ -140,7 +141,7 @@ describe.each(COMPANY_KEYS.map((company) => [company, otherThan(company)]))(
     it('emails a password reset link', async () => {
       const { user } = await candidateIn(company);
 
-      const res = await forgotPassword(user.email);
+      const res = await forgotPassword(company, user.email);
 
       expect(res.status).toBe(200);
       expect(emailsSent()).toEqual([
@@ -155,7 +156,7 @@ describe.each(COMPANY_KEYS.map((company) => [company, otherThan(company)]))(
   }
 );
 
-describe.each(COMPANY_KEYS.map((company) => [company, otherThan(company)]))(
+describe.each(COMPANY_KEYS.map((company) => [company, otherCompanyThan(company)]))(
   "emails to a %s Candidate's Referee, while staff have %s selected",
   (company, selected) => {
     const candidateWithReferee = async () => {
@@ -254,7 +255,7 @@ describe('password reset for staff', () => {
   it('emails a reset link from Yes Doc', async () => {
     const { user } = await loginAs(Role.CONSULTANT);
 
-    const res = await forgotPassword(user.email);
+    const res = await forgotPassword('yesdoc', user.email);
 
     expect(res.status).toBe(200);
     expect(emailsSent()).toEqual([
@@ -271,7 +272,7 @@ describe('password reset for staff', () => {
     const { user } = await loginAs(Role.CONSULTANT);
     jest.mocked(sendEmail).mockRejectedValueOnce(new Error('SMTP down'));
 
-    const res = await forgotPassword(user.email);
+    const res = await forgotPassword('yesdoc', user.email);
 
     expect(res.status).toBe(500);
   });

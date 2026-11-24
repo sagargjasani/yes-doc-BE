@@ -1,7 +1,36 @@
 import { Request, Response, NextFunction } from 'express';
-import { COMPANY_KEYS, CompanyKey, isCompanyKey } from '../config/companies';
+import { COMPANY_KEYS, CompanyKey, companyServedOn, isCompanyKey } from '../config/companies';
 import { AppError } from '../utils/AppError';
 import { Role } from '../models/User.model';
+import logger from '../utils/logger';
+
+/**
+ * For every API request: sets the Site Company, the Company whose API hostname the request arrived
+ * on. Behind a proxy that is the X-Forwarded-Host it forwards (see `trust proxy` in app.ts). It
+ * decides which account a login or a forgotten password reaches, before anyone is logged in. A
+ * hostname that is no Company's is a 400, so a request never falls back to some Company silently.
+ */
+export const resolveSiteCompany = (req: Request, res: Response, next: NextFunction) => {
+  const company = req.hostname ? companyServedOn(req.hostname) : undefined;
+  if (!company) {
+    // Names the hostname, so a missing or wrong API_HOSTNAME setting is easy to spot.
+    logger.warn(`Turned away an API request on ${req.hostname ?? 'no hostname'}, which is no Company's API hostname`);
+    return next(new AppError('This address is not set up for any company', 400));
+  }
+  req.siteCompany = company;
+  next();
+};
+
+/**
+ * The Site Company of a request that passed resolveSiteCompany. Throws rather than return nothing,
+ * so a route outside it fails loudly instead of acting on no Company.
+ */
+export const siteCompanyOf = (req: Request): CompanyKey => {
+  if (!req.siteCompany) {
+    throw new Error('No Site Company on the request: is resolveSiteCompany in front of this route?');
+  }
+  return req.siteCompany;
+};
 
 /** The staff app sends its Selected Company in this header on every request. */
 export const SELECTED_COMPANY_HEADER = 'X-Company';

@@ -7,3 +7,6 @@ export const emailsSent = (template?: EmailTemplateName) =>
     .mocked(sendEmail)
     .mock.calls.filter(([name]) => !template || name === template)
     .map(([name, { to, company, props }]) => ({ template: name, to, company, props }));
+
+/** The token at the end of an emailed link's path, e.g. `/reset-password/<token>`. */
+export const tokenInLink = (path: string) => path.split('/').at(-1)!;

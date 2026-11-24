@@ -1,7 +1,5 @@
-import request from 'supertest';
 import { Role } from '../src/models/User.model';
-import { loginAs } from './helpers/auth';
-import { getTestServer } from './helpers/server';
+import { loginAs, visitorOn } from './helpers/auth';
 
 const REGISTER = '/api/auth/register';
 
@@ -17,7 +15,7 @@ const selfRegistration = {
 
 describe('self-registration', () => {
   it('is not found for a visitor with no session', async () => {
-    const res = await request(getTestServer()).post(REGISTER).send(selfRegistration);
+    const res = await visitorOn('yesdoc').post(REGISTER).send(selfRegistration);
 
     expect(res.status).toBe(404);
   });
@@ -38,7 +36,7 @@ describe('self-registration', () => {
 
     await staff.post(REGISTER).send(selfRegistration);
 
-    const login = await request(getTestServer())
+    const login = await visitorOn('yesdoc')
       .post('/api/auth/login')
       .send({ email: selfRegistration.email, password: selfRegistration.password });
     expect(login.status).toBe(401);

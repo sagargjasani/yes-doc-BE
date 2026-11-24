@@ -7,8 +7,7 @@ import { uploadS3File } from '../src/services/s3.service';
 import { candidateIn, staffIn } from './helpers/auth';
 import { serveImagesFromS3, upload } from './helpers/documents';
 import { REFEREE, refereeSigns, sendReferenceRequest, submitReferenceForm } from './helpers/references';
-
-const otherThan = (company: CompanyKey) => COMPANY_KEYS.find((key) => key !== company)!;
+import { otherCompanyThan } from './helpers/companies';
 
 /** Every template in a Company's manifest, by its path in the Company's folder. */
 const templatesOf = ({ forms, profiles, referenceForm }: GeneratedFilesManifest) =>
@@ -83,9 +82,9 @@ const generateProfiles = async (company: CompanyKey, selected: CompanyKey) => {
 const approveReferenceForm = async (company: CompanyKey, selected: CompanyKey) => {
   const candidate = await candidateIn(company, REFEREE);
   const staff = await staffIn(selected);
-  const { formId, token } = await sendReferenceRequest(staff, candidate.id);
-  await refereeSigns(token);
-  await submitReferenceForm(token);
+  const { formId, token, referee } = await sendReferenceRequest(staff, candidate.id);
+  await refereeSigns(referee, token);
+  await submitReferenceForm(referee, token);
   serveImagesFromS3();
   return staff.post(`/api/reference-forms/${formId}/approve`);
 };
@@ -132,7 +131,7 @@ describe('generated files', () => {
 
   // Staff have the other Company selected, so a file from the Candidate's Company's template took
   // the Company from the Candidate, never from the Selected Company.
-  describe.each(COMPANY_KEYS.map((company) => [company, otherThan(company)]))(
+  describe.each(COMPANY_KEYS.map((company) => [company, otherCompanyThan(company)]))(
     'for a %s Candidate, while staff have %s selected',
     (company, selected) => {
       it("approving the application generates every Form in the Candidate's Company's manifest, from its folder", async () => {
@@ -188,7 +187,7 @@ describe('generated files', () => {
   );
 
   // A file of the Company's own replaces a whole list, giving one of another length and content.
-  describe.each(COMPANY_KEYS.map((company) => [company, otherThan(company)]))(
+  describe.each(COMPANY_KEYS.map((company) => [company, otherCompanyThan(company)]))(
     "a manifest change of %s's own leaves %s's generated files as they were",
     (company, other) => {
       const ownFile = (template: string): GeneratedFile => ({

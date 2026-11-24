@@ -1,4 +1,4 @@
-import { cleanEnv, str, port, num, bool } from 'envalid';
+import { cleanEnv, str, port, num, bool, host } from 'envalid';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -11,6 +11,10 @@ export const env = cleanEnv(process.env, {
   // Each Company's web address (see src/config/companies.ts). FRONTEND_URL is Yes Doc's, which staff use too.
   FRONTEND_URL: str({ devDefault: 'http://localhost:5173' }),
   FIGO_FRONTEND_URL: str({ devDefault: 'http://figo.localhost:5173' }),
+  // The hostname each Company's web app calls this API on, under that Company's own domain. A
+  // request's Company before login comes from it. API_HOSTNAME is Yes Doc's, which staff use too.
+  API_HOSTNAME: host({ devDefault: 'localhost' }),
+  FIGO_API_HOSTNAME: host({ devDefault: 'figo.localhost' }),
 
   // Each Company's outbound mailbox (see src/config/companies.ts). The unprefixed settings are Yes
   // Doc's; the FIGO_ ones are Figo's. A Company with no SMTP host has no mailbox: its mail goes to an

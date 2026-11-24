@@ -18,6 +18,11 @@ interface CompanyDefinition {
   displayName: string;
   /** The web address the Company's Candidates and Referees use. Every link in the Company's emails opens it. */
   webUrl: string;
+  /**
+   * The hostname the Company's web address calls this API on, under the Company's own domain so
+   * the session cookie is first-party. A request on it is on the Company's site (see siteCompanyOf).
+   */
+  apiHostname: string;
   /** Public base URL of the Company's email artwork. Every image in the Company's emails loads from it. */
   emailAssetBaseUrl: string;
   emailTheme: EmailTheme;
@@ -127,6 +132,7 @@ export const COMPANIES = {
   yesdoc: {
     displayName: 'Yes Doc',
     webUrl: env.FRONTEND_URL,
+    apiHostname: env.API_HOSTNAME,
     emailAssetBaseUrl: env.EMAIL_ASSET_BASE_URL,
     emailTheme: {
       name: 'Yesdoc Healthcare',
@@ -256,6 +262,7 @@ export const COMPANIES = {
   figo: {
     displayName: 'Figo',
     webUrl: env.FIGO_FRONTEND_URL,
+    apiHostname: env.FIGO_API_HOSTNAME,
     emailAssetBaseUrl: env.FIGO_EMAIL_ASSET_BASE_URL,
     // PLACEHOLDER: every value in Figo's emailTheme, and its artwork in
     // src/emails/templates/static/figo/, stands in for Figo's brand kit until the business supplies
@@ -394,6 +401,21 @@ export const COMPANY_KEYS = Object.keys(COMPANIES) as CompanyKey[];
 
 export const isCompanyKey = (value: unknown): value is CompanyKey =>
   typeof value === 'string' && Object.hasOwn(COMPANIES, value);
+
+// Hostnames are case-insensitive.
+const COMPANY_BY_API_HOSTNAME = new Map(COMPANY_KEYS.map((key) => [COMPANIES[key].apiHostname.toLowerCase(), key]));
+if (COMPANY_BY_API_HOSTNAME.size !== COMPANY_KEYS.length) {
+  // A shared hostname would put one Company's visitors on the other's site.
+  const hostnames = COMPANY_KEYS.map((key) => `${key}: ${COMPANIES[key].apiHostname}`).join(', ');
+  throw new Error(`Each Company needs its own API hostname, but they share one (${hostnames})`);
+}
+
+/** Every Company's web address, as a browser origin: the pages allowed to call this API with cookies. */
+export const WEB_ORIGINS = COMPANY_KEYS.map((key) => new URL(COMPANIES[key].webUrl).origin);
+
+/** The Company whose API hostname `hostname` is, or undefined when it is no Company's. */
+export const companyServedOn = (hostname: string): CompanyKey | undefined =>
+  COMPANY_BY_API_HOSTNAME.get(hostname.toLowerCase());
 
 /** The Company of every Candidate added before Companies existed: Yes Doc was the only one. */
 export const ORIGINAL_COMPANY: CompanyKey = 'yesdoc';
