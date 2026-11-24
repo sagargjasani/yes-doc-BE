@@ -9,6 +9,9 @@ import { getTestServer } from './server';
 
 const PASSWORD = 'Password123!';
 
+/** A UK mobile number, random so that each test user's mobile is unique. */
+export const randomMobile = () => `07${Math.floor(Math.random() * 1e9).toString().padStart(9, '0')}`;
+
 interface LoginOptions {
   /**
    * Staff: the Selected Company the agent sends on every request, as the staff app does.
@@ -32,7 +35,7 @@ export const loginAs = async (
   const candidateCompany = role === Role.CANDIDATE && company ? { company } : {};
   const id = randomUUID().slice(0, 8);
   const email = `${role}-${id}@example.com`;
-  const mobile = `07${Math.floor(Math.random() * 1e9).toString().padStart(9, '0')}`;
+  const mobile = randomMobile();
 
   const user = await UserModel.create({
     firstName: 'Test',

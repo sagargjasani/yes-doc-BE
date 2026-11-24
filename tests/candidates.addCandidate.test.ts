@@ -4,7 +4,7 @@ import { Role } from '../src/models/User.model';
 import UserModel from '../src/models/User.model';
 import CandidateProfileModel from '../src/models/CandidateProfile.model';
 import { SELECTED_COMPANY_HEADER } from '../src/middlewares/company.middleware';
-import { loginAs } from './helpers/auth';
+import { loginAs, randomMobile } from './helpers/auth';
 import { getTestServer } from './helpers/server';
 
 const ADD_CANDIDATE = '/api/candidates/add-candidate';
@@ -17,7 +17,7 @@ const newCandidate = async () => {
     firstName: 'Amara',
     lastName: 'Okafor',
     email: `amara-${suffix}@example.com`,
-    mobile: `07${Math.floor(Math.random() * 1e9).toString().padStart(9, '0')}`,
+    mobile: randomMobile(),
     consultant: consultant._id.toString(),
     appliedFor: 'Healthcare Assistant',
     location: 'Leeds',
