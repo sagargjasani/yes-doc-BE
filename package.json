@@ -13,6 +13,7 @@
     "package:eb": "rm -f deploy.zip && zip -qr deploy.zip package.json dist src -x 'src/*.ts' 'src/*.tsx' '*.DS_Store'",
     "seed:admin": "tsx seedAdmin.ts",
     "seed:common": "tsx seedCommonAttributes.ts",
+    "backfill:company": "tsx backfillCompany.ts",
     "fix:docx-tags": "tsx src/assets/fixDocxImageTags.ts",
     "fix:profile-tags": "tsx src/assets/fixProfileFilterTags.ts"
   },

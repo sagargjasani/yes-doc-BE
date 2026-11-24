@@ -6,20 +6,12 @@ import { hashPassword } from '../utils/password';
 import { sendAccountSetupEmail } from '../emails/accountSetup';
 import { ACCOUNT_SETUP_LINK_HOURS } from '../constants/linkExpiry';
 import { CreateUserDto, GetUsersQueryDto, UpdateUserDto } from '../validation/user.dto';
+import { assertContactFreeFor, assertStaffContactFree } from './contactUniqueness.service';
 
 export class UserService {
   async createUser(data: CreateUserDto) {
-    // 1. Check if email exists
-    const existingEmail = await UserModel.findOne({ email: data.email });
-    if (existingEmail) {
-      throw new AppError('A user with this email address already exists', 400);
-    }
-
-    // 2. Check if mobile exists
-    const existingMobile = await UserModel.findOne({ mobile: data.mobile });
-    if (existingMobile) {
-      throw new AppError('A user with this mobile number already exists', 400);
-    }
+    // 1-2. Check the email and mobile are free for staff
+    await assertStaffContactFree(data);
 
     // 3. Generate random temporary password and hash it
     const randomPassword = crypto.randomBytes(16).toString('hex');
@@ -135,21 +127,9 @@ export class UserService {
       throw new AppError('User not found', 404);
     }
 
-    if (data.email && data.email !== user.email) {
-      const existingEmail = await UserModel.findOne({ email: data.email, _id: { $ne: id } });
-      if (existingEmail) {
-        throw new AppError('A user with this email already exists', 400);
-      }
-      user.email = data.email;
-    }
-
-    if (data.mobile && data.mobile !== user.mobile) {
-      const existingMobile = await UserModel.findOne({ mobile: data.mobile, _id: { $ne: id } });
-      if (existingMobile) {
-        throw new AppError('A user with this mobile number already exists', 400);
-      }
-      user.mobile = data.mobile;
-    }
+    await assertContactFreeFor(user, data);
+    if (data.email) user.email = data.email;
+    if (data.mobile) user.mobile = data.mobile;
 
     if (data.firstName !== undefined) user.firstName = data.firstName;
     if (data.middleName !== undefined) user.middleName = data.middleName;

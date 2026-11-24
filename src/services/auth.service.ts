@@ -13,6 +13,7 @@ import { AppError } from '../utils/AppError';
 import { appUrl } from '../emails/links';
 import { sendEmail } from '../emails/send';
 import { PASSWORD_RESET_LINK_HOURS } from '../constants/linkExpiry';
+import { assertContactFreeFor } from './contactUniqueness.service';
 
 export class AuthService {
   async login(data: LoginDto) {
@@ -84,21 +85,9 @@ export class AuthService {
       throw new AppError('User not found', 404);
     }
 
-    if (data.email && data.email !== user.email) {
-      const existingEmail = await UserModel.findOne({ email: data.email, _id: { $ne: userId } });
-      if (existingEmail) {
-        throw new AppError('A user with this email already exists', 400);
-      }
-      user.email = data.email;
-    }
-
-    if (data.mobile && data.mobile !== user.mobile) {
-      const existingMobile = await UserModel.findOne({ mobile: data.mobile, _id: { $ne: userId } });
-      if (existingMobile) {
-        throw new AppError('A user with this mobile number already exists', 400);
-      }
-      user.mobile = data.mobile;
-    }
+    await assertContactFreeFor(user, data);
+    if (data.email) user.email = data.email;
+    if (data.mobile) user.mobile = data.mobile;
 
     if (data.firstName !== undefined) user.firstName = data.firstName;
     if (data.middleName !== undefined) user.middleName = data.middleName;

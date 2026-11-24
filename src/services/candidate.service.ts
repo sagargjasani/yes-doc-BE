@@ -17,15 +17,12 @@ import { formatDates } from '../utils/formatters';
 import { generateDocx } from '../utils/docx';
 import { applicationFormsList } from '../constants/applicationFormsList';
 import { CompanyKey } from '../config/companies';
+import { assertCandidateContactFree } from './contactUniqueness.service';
 
 export class CandidateService {
   /** Adds a Candidate to `company`: their account and profile both belong to it, for good. Returns the profile. */
   async addCandidate(data: AddCandidateDto, company: CompanyKey) {
-    // Check if email already exists
-    const existingUser = await UserModel.findOne({ email: data.email });
-    if (existingUser) {
-      throw new AppError('Email already in use', 400);
-    }
+    await assertCandidateContactFree(company, data);
 
     // Generate a secure random dummy password and hash it
     const dummyPassword = crypto.randomBytes(32).toString('hex');
@@ -322,6 +319,8 @@ export class CandidateService {
     delete updateData.user;
     delete updateData.createdAt;
     delete updateData.updatedAt;
+
+    await assertCandidateContactFree(profile.company, updateData, profile.user._id);
 
     Object.assign(profile, updateData);
     await profile.save();

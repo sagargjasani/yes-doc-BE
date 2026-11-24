@@ -1,4 +1,4 @@
-import { prop, getModelForClass } from '@typegoose/typegoose';
+import { prop, getModelForClass, index } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { formatName } from '../utils/formatters';
 import { CompanyKey, companyProp } from '../config/companies';
@@ -10,6 +10,10 @@ export enum Role {
   CANDIDATE = 'candidate',
 }
 
+// Email and mobile are unique per Company among Candidates, and among staff, who have no Company.
+// The same person can be a Candidate in each Company, as two unrelated accounts.
+@index({ email: 1, company: 1 }, { unique: true })
+@index({ mobile: 1, company: 1 }, { unique: true })
 export class User extends TimeStamps {
   @prop({ type: () => String, required: true, trim: true, set: formatName })
   public firstName!: string;
@@ -20,10 +24,10 @@ export class User extends TimeStamps {
   @prop({ type: () => String, required: true, trim: true, set: formatName })
   public lastName!: string;
 
-  @prop({ type: () => String, required: true, unique: true, trim: true, lowercase: true })
+  @prop({ type: () => String, required: true, trim: true, lowercase: true })
   public email!: string;
 
-  @prop({ type: () => String, required: true, unique: true, trim: true })
+  @prop({ type: () => String, required: true, trim: true })
   public mobile!: string;
 
   @prop({ type: () => String, required: true, select: false }) // Do not return password by default
@@ -41,8 +45,8 @@ export class User extends TimeStamps {
   @prop({ type: () => Boolean, default: true })
   public isActive!: boolean;
 
-  // A Candidate's Company (see companyProp). Staff accounts have none.
-  @companyProp()
+  // A Candidate's Company (see companyProp). Every Candidate has one; staff accounts have none.
+  @companyProp({ required: function (this: User) { return this.role === Role.CANDIDATE; } })
   public company?: CompanyKey;
 }
 

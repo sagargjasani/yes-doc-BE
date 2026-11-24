@@ -1,4 +1,5 @@
 import { prop } from '@typegoose/typegoose';
+import type { BasePropOptions } from '@typegoose/typegoose/lib/types';
 
 /**
  * The Companies a Candidate can belong to. Each Candidate belongs to exactly one, fixed when staff
@@ -27,10 +28,15 @@ export const COMPANY_KEYS = Object.keys(COMPANIES) as CompanyKey[];
 export const isCompanyKey = (value: unknown): value is CompanyKey =>
   typeof value === 'string' && Object.hasOwn(COMPANIES, value);
 
+/** The Company of every Candidate added before Companies existed: Yes Doc was the only one. */
+export const ORIGINAL_COMPANY: CompanyKey = 'yesdoc';
+
 /**
  * The stored `company` field of a record that belongs to one Candidate, e.g. their account and
- * profile. Stamped when staff add the Candidate. Records from before Companies existed have none,
- * so it is required only on the add Candidate path for now, not by the schema.
+ * profile, stamped when staff add the Candidate. Pass `required` where every record must have one.
+ * Records from before Companies existed got ORIGINAL_COMPANY from the one-off backfill
+ * (`backfillCompany.ts` at the backend root).
  * Immutable: once the record exists, no save or update changes it, including from none to one.
  */
-export const companyProp = () => prop({ type: () => String, enum: COMPANY_KEYS, immutable: true });
+export const companyProp = (options: Pick<BasePropOptions, 'required'> = {}) =>
+  prop({ type: () => String, enum: COMPANY_KEYS, immutable: true, ...options });

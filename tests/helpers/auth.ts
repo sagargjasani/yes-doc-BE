@@ -19,10 +19,11 @@ interface LoginOptions {
    */
   selectedCompany?: CompanyKey | null;
   /**
-   * Candidates only. The Company stored on their account and profile. Defaults to none, like the
-   * Candidates added before Companies existed. Their agent sends no header, as the app sends none.
+   * Candidates only. The Company stored on their account and profile. Defaults to `yesdoc`, which
+   * every Candidate added before Companies existed has since the backfill. Their agent sends no
+   * header, as the app sends none.
    */
-  candidateCompany?: CompanyKey | null;
+  candidateCompany?: CompanyKey;
 }
 
 /**
@@ -37,7 +38,7 @@ export const loginAs = async (
   const isCandidate = role === Role.CANDIDATE;
   if (isCandidate && selectedCompany) throw new Error('loginAs: only staff sessions have a Selected Company');
   if (!isCandidate && candidateCompany) throw new Error('loginAs: only Candidates have a stored Company');
-  const storedCompany = candidateCompany ? { company: candidateCompany } : {};
+  const storedCompany = isCandidate ? { company: candidateCompany ?? 'yesdoc' } : {};
   const id = randomUUID().slice(0, 8);
   const email = `${role}-${id}@example.com`;
   const mobile = randomMobile();

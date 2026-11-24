@@ -1,4 +1,4 @@
-import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
+import { prop, getModelForClass, Ref, index } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { User } from './User.model';
 import { formatName } from '../utils/formatters';
@@ -20,13 +20,15 @@ export enum DocumentStatus {
   APPROVED = 'APPROVED',
 }
 
+// A Candidate's email is unique within their Company only (see User).
+@index({ email: 1, company: 1 }, { unique: true })
 export class CandidateProfile extends TimeStamps {
   @prop({ ref: () => User, required: true, unique: true })
   public user!: Ref<User>;
 
   // Same Company as the Candidate's account (see companyProp).
-  @companyProp()
-  public company?: CompanyKey;
+  @companyProp({ required: true })
+  public company!: CompanyKey;
 
   @prop({ type: () => String, required: true, trim: true, set: formatName })
   public firstName!: string;
@@ -37,7 +39,7 @@ export class CandidateProfile extends TimeStamps {
   @prop({ type: () => String, required: true, trim: true, set: formatName })
   public lastName!: string;
 
-  @prop({ type: () => String, required: true, unique: true, trim: true, lowercase: true })
+  @prop({ type: () => String, required: true, trim: true, lowercase: true })
   public email!: string;
 
   @prop({ type: () => String, required: true, trim: true })
