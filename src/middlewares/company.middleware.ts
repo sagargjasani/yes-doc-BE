@@ -31,7 +31,7 @@ export const requireSelectedCompany = (req: Request, res: Response, next: NextFu
  */
 export const selectedCompanyOf = (req: Request): CompanyKey => {
   if (!req.selectedCompany) {
-    throw new Error('No Selected Company on the request: is requireSelectedCompany on this route?');
+    throw new AppError('No Selected Company on the request: is requireSelectedCompany on this route?', 500);
   }
   return req.selectedCompany;
 };
