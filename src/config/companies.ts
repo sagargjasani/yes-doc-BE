@@ -5,7 +5,10 @@
  * This is the backend's single definition of each Company. Nothing else repeats a key or a name.
  */
 interface CompanyDefinition {
-  /** Shown to staff, e.g. in the Company selector and on the Candidate page. */
+  /**
+   * The name staff know the Company by. The web app keeps its own copy for the Company selector
+   * and the Candidate page (`src/constants/companies.ts`); keep the two in step.
+   */
   displayName: string;
 }
 
