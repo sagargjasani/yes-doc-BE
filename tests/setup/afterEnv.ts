@@ -2,8 +2,9 @@ import mongoose from 'mongoose';
 import { sessionStore } from '../../src/app';
 import { closeTestServer } from '../helpers/server';
 
-// No real email: sendEmail is an auto-mocked jest.fn(); renderEmail stays real.
-jest.mock('../../src/emails/send');
+// No real email: sendEmail is a jest.fn() that reports each email as sent, as a working mailbox
+// would; renderEmail stays real.
+jest.mock('../../src/emails/send', () => ({ sendEmail: jest.fn().mockResolvedValue(true) }));
 
 // No real S3: every export is auto-mocked (including ones added later); pure helpers stay real.
 jest.mock('../../src/services/s3.service', () => {

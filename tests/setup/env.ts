@@ -24,3 +24,15 @@ process.env.FRONTEND_URL = 'https://app.yesdoc.test';
 process.env.FIGO_FRONTEND_URL = 'https://app.figo.test';
 process.env.EMAIL_ASSET_BASE_URL = 'https://assets.yesdoc.test/email';
 process.env.FIGO_EMAIL_ASSET_BASE_URL = 'https://assets.figo.test/email';
+
+// Each Company's sender is known and names the Company. Neither Company has a mailbox, so no test
+// can sign in to the real mailbox in the developer's .env; a test that needs a mailbox sets one up.
+process.env.EMAIL_FROM = '"Yesdoc Healthcare" <compliance@yesdoc.test>';
+process.env.EMAIL_REPLY_TO = 'replies@yesdoc.test';
+process.env.FIGO_EMAIL_FROM = '"Figo" <compliance@figo.test>';
+process.env.FIGO_EMAIL_REPLY_TO = 'replies@figo.test';
+for (const prefix of ['', 'FIGO_']) {
+  for (const setting of ['HOST', 'USER', 'PASS', 'OAUTH_TENANT_ID', 'OAUTH_CLIENT_ID', 'OAUTH_CLIENT_SECRET']) {
+    process.env[`${prefix}SMTP_${setting}`] = '';
+  }
+}

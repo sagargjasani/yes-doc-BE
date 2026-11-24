@@ -17,11 +17,12 @@ export const addCandidate = async (req: Request, res: Response, next: NextFuncti
       throw new AppError(`Validation failed: ${messages.join(', ')}`, 400);
     }
 
-    const newCandidate = await candidateService.addCandidate(dto, selectedCompanyOf(req));
+    const { profile, invitationSent } = await candidateService.addCandidate(dto, selectedCompanyOf(req));
 
     res.status(201).json({
       status: 'success',
-      data: newCandidate,
+      data: profile,
+      invitationSent,
     });
   } catch (error) {
     logger.error('Error in addCandidate controller', error);

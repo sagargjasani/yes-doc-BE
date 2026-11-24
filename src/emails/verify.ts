@@ -1,26 +1,39 @@
-// Checks the SMTP settings in .env by signing in, and optionally sends a test email:
-//   pnpm email:verify                 (sign in only)
-//   pnpm email:verify you@example.com (sign in and send)
-import { env } from '../config/env';
+// Checks one Company's mailbox settings in .env by signing in, and optionally sends a test email:
+//   pnpm email:verify                      (Yes Doc, sign in only)
+//   pnpm email:verify figo                 (Figo, sign in only)
+//   pnpm email:verify figo you@example.com (Figo, sign in and send)
+//   pnpm email:verify you@example.com      (Yes Doc, sign in and send)
+import { COMPANIES, COMPANY_KEYS, isCompanyKey, type CompanyKey } from '../config/companies';
 import { getTransport } from './transport';
 
+/** `[company] [recipient]`. Without a Company it is Yes Doc, so the one-argument form still works. */
+const parseArgs = ([first, second]: string[]): { company: CompanyKey; to?: string } => {
+  if (isCompanyKey(first)) return { company: first, to: second };
+  if (first === undefined || first.includes('@')) return { company: 'yesdoc', to: first };
+  // A mistyped Company must not quietly check Yes Doc's mailbox instead.
+  throw new Error(`"${first}" is not a Company. Use one of: ${COMPANY_KEYS.join(', ')}`);
+};
+
 const main = async () => {
-  if (!env.SMTP_HOST) throw new Error('SMTP_HOST is empty, so mail would go to Ethereal. Set the SMTP_* values first.');
+  const { company, to } = parseArgs(process.argv.slice(2));
+  const { displayName, emailTheme, mailbox } = COMPANIES[company];
+  if (!mailbox.smtp) {
+    throw new Error(`${displayName} has no SMTP host, so its mail would go to Ethereal. Set its SMTP settings first (see .env.example).`);
+  }
 
-  const transport = await getTransport();
+  const transport = await getTransport(company);
   await transport.verify();
-  console.log(`Signed in to ${env.SMTP_HOST} as ${env.SMTP_USER}`);
+  console.log(`Signed in to ${displayName}'s mailbox on ${mailbox.smtp.host} as ${mailbox.smtp.user}`);
 
-  const to = process.argv[2];
   if (to) {
     const info = await transport.sendMail({
-      from: env.EMAIL_FROM,
-      replyTo: env.EMAIL_REPLY_TO,
+      from: mailbox.from,
+      replyTo: mailbox.replyTo,
       to,
-      subject: 'Yesdoc Healthcare test email',
+      subject: `${emailTheme.name} test email`,
       text: 'If you can read this, outbound email is working.',
     });
-    console.log(`Sent test email to ${to}: ${info.messageId}`);
+    console.log(`Sent test email from ${mailbox.from} to ${to}: ${info.messageId}`);
   }
 };
 

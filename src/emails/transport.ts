@@ -1,18 +1,15 @@
 import nodemailer, { type Transporter } from 'nodemailer';
+import { COMPANIES, type CompanyKey, type MicrosoftOAuth, type SmtpSignIn } from '../config/companies';
 import { env } from '../config/env';
 
-let transport: Promise<Transporter> | null = null;
-
-const useMicrosoftOAuth = () => Boolean(env.SMTP_OAUTH_TENANT_ID && env.SMTP_OAUTH_CLIENT_ID && env.SMTP_OAUTH_CLIENT_SECRET);
-
 /** App-only access token for Exchange Online SMTP (client credentials grant). */
-const fetchMicrosoftToken = async (): Promise<{ accessToken: string; expires: number }> => {
-  const response = await fetch(`https://login.microsoftonline.com/${env.SMTP_OAUTH_TENANT_ID}/oauth2/v2.0/token`, {
+const fetchMicrosoftToken = async ({ tenantId, clientId, clientSecret }: MicrosoftOAuth): Promise<{ accessToken: string; expires: number }> => {
+  const response = await fetch(`https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`, {
     method: 'POST',
     body: new URLSearchParams({
       grant_type: 'client_credentials',
-      client_id: env.SMTP_OAUTH_CLIENT_ID,
-      client_secret: env.SMTP_OAUTH_CLIENT_SECRET,
+      client_id: clientId,
+      client_secret: clientSecret,
       scope: 'https://outlook.office365.com/.default',
     }),
   });
@@ -23,14 +20,14 @@ const fetchMicrosoftToken = async (): Promise<{ accessToken: string; expires: nu
   return { accessToken: body.access_token, expires: Date.now() + (body.expires_in ?? 3600) * 1000 };
 };
 
-const smtpAuth = () => {
-  if (!env.SMTP_USER) return undefined;
-  if (!useMicrosoftOAuth()) return { user: env.SMTP_USER, pass: env.SMTP_PASS };
+const smtpAuth = ({ user, pass, microsoftOAuth }: SmtpSignIn) => {
+  if (!user) return undefined;
+  if (!microsoftOAuth) return { user, pass };
   return {
     type: 'OAuth2' as const,
-    user: env.SMTP_USER,
+    user,
     provisionCallback: (_user: string, _renew: boolean, callback: (err: Error | null, accessToken: string, expires: number) => void) => {
-      fetchMicrosoftToken().then(
+      fetchMicrosoftToken(microsoftOAuth).then(
         ({ accessToken, expires }) => callback(null, accessToken, expires),
         (error: Error) => callback(error, '', 0)
       );
@@ -38,18 +35,23 @@ const smtpAuth = () => {
   };
 };
 
-const createTransport = async (): Promise<Transporter> => {
-  if (env.SMTP_HOST) {
+const createTransport = async (company: CompanyKey): Promise<Transporter> => {
+  const { displayName, mailbox } = COMPANIES[company];
+  const { smtp } = mailbox;
+  if (smtp) {
     return nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_SECURE,
-      requireTLS: !env.SMTP_SECURE, // port 587: refuse to send credentials unless STARTTLS succeeds
-      auth: smtpAuth(),
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      requireTLS: !smtp.secure, // port 587: refuse to send credentials unless STARTTLS succeeds
+      auth: smtpAuth(smtp),
     });
   }
 
-  // Development without SMTP: a throwaway Ethereal inbox (preview URL is logged per send).
+  // Never the other Company's mailbox: that would send one Company's email from the other Company's address.
+  if (env.isProduction) throw new Error(`${displayName} has no mailbox configured, so its email cannot be sent`);
+
+  // Outside production, without SMTP: a throwaway Ethereal inbox (preview URL is logged per send).
   const account = await nodemailer.createTestAccount();
   return nodemailer.createTransport({
     host: account.smtp.host,
@@ -59,12 +61,21 @@ const createTransport = async (): Promise<Transporter> => {
   });
 };
 
-/** One transport for the process, created on first use. */
-export const getTransport = (): Promise<Transporter> => {
-  transport ??= createTransport().catch((error) => {
-    transport = null; // let the next send retry instead of caching the failure
-    throw error;
-  });
+const transports = new Map<CompanyKey, Promise<Transporter>>();
+
+/**
+ * The transport for `company`'s own mailbox, one per Company for the process, created on first use.
+ * It is built from that Company's settings only, so a Company never sends through another's mailbox.
+ */
+export const getTransport = (company: CompanyKey): Promise<Transporter> => {
+  let transport = transports.get(company);
+  if (!transport) {
+    transport = createTransport(company).catch((error) => {
+      transports.delete(company); // let the next send retry instead of caching the failure
+      throw error;
+    });
+    transports.set(company, transport);
+  }
   return transport;
 };
 

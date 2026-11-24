@@ -15,7 +15,10 @@ const companyOf = (account: Account): CompanyKey => {
   return account.company;
 };
 
-/** Invites a new user to set their password: staff get a role-specific email, a Candidate the Candidate one. */
+/**
+ * Invites a new user to set their password: staff get a role-specific email, a Candidate the
+ * Candidate one. Resolves to whether the invitation was sent.
+ */
 export const sendAccountSetupEmail = async (account: Account, resetToken: string) => {
   const { email: to, firstName, role } = account;
   const company = companyOf(account);

@@ -5,8 +5,8 @@ import { env } from './env';
  * add them. The list is fixed in code: a third Company is a code change.
  *
  * This is the backend's single definition of each Company. Nothing else repeats a key, a name or a
- * brand value. Brand values are not secrets and live here in code; addresses come from
- * configuration (`src/config/env.ts`), one setting per Company.
+ * brand value. Brand values are not secrets and live here in code; addresses and mailbox
+ * credentials come from configuration (`src/config/env.ts`), one block of settings per Company.
  *
  * Keep this module free of database code: the email preview server bundles it.
  */
@@ -21,9 +21,49 @@ interface CompanyDefinition {
   /** Public base URL of the Company's email artwork. Every image in the Company's emails loads from it. */
   emailAssetBaseUrl: string;
   emailTheme: EmailTheme;
+  mailbox: Mailbox;
 }
 
-/** How a Company's emails look, and who they say they come from. */
+/** The mailbox a Company's emails are sent through, and who they say they are from. */
+export interface Mailbox {
+  /** Sender name and address, e.g. `"Yesdoc Healthcare" <compliance@yesdochealthcare.co.uk>`. */
+  from: string;
+  /** Where replies go: the Company's own inbox. */
+  replyTo: string;
+  /** How to sign in to send, or null when the Company has no mailbox configured. */
+  smtp: SmtpSignIn | null;
+}
+
+export interface SmtpSignIn {
+  host: string;
+  port: number;
+  secure: boolean;
+  /** The mailbox to sign in as. Empty for a server that needs no sign-in. */
+  user: string;
+  pass: string;
+  /** Microsoft 365 app credentials. When set, `user` signs in with an app token instead of `pass`. */
+  microsoftOAuth: MicrosoftOAuth | null;
+}
+
+export interface MicrosoftOAuth {
+  tenantId: string;
+  clientId: string;
+  clientSecret: string;
+}
+
+/** A Company's SMTP sign-in from its settings: none without a host, and OAuth only when all three app values are set. */
+const smtpSignIn = ({
+  tenantId,
+  clientId,
+  clientSecret,
+  ...server
+}: Omit<SmtpSignIn, 'microsoftOAuth'> & MicrosoftOAuth): SmtpSignIn | null => {
+  if (!server.host) return null;
+  const microsoftOAuth = tenantId && clientId && clientSecret ? { tenantId, clientId, clientSecret } : null;
+  return { ...server, microsoftOAuth };
+};
+
+/** How a Company's emails look: its letterhead, contact details and sign-off. */
 export interface EmailTheme {
   /** The outward-facing name: what the Company's Candidates, their Referees and other outside people see. */
   name: string;
@@ -76,6 +116,21 @@ export const COMPANIES = {
       // At the root, not in a folder of their own: emails already in inboxes load them from there.
       images: { header: 'header.png', footer: 'footer.png' },
     },
+    // Yes Doc keeps the unprefixed settings it had before there were two Companies.
+    mailbox: {
+      from: env.EMAIL_FROM,
+      replyTo: env.EMAIL_REPLY_TO,
+      smtp: smtpSignIn({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_SECURE,
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+        tenantId: env.SMTP_OAUTH_TENANT_ID,
+        clientId: env.SMTP_OAUTH_CLIENT_ID,
+        clientSecret: env.SMTP_OAUTH_CLIENT_SECRET,
+      }),
+    },
   },
   figo: {
     displayName: 'Figo',
@@ -103,6 +158,20 @@ export const COMPANIES = {
         card: '#FFFFFF',
       },
       images: { header: 'figo/header.png', footer: 'figo/footer.png' }, // PLACEHOLDER artwork
+    },
+    mailbox: {
+      from: env.FIGO_EMAIL_FROM,
+      replyTo: env.FIGO_EMAIL_REPLY_TO,
+      smtp: smtpSignIn({
+        host: env.FIGO_SMTP_HOST,
+        port: env.FIGO_SMTP_PORT,
+        secure: env.FIGO_SMTP_SECURE,
+        user: env.FIGO_SMTP_USER,
+        pass: env.FIGO_SMTP_PASS,
+        tenantId: env.FIGO_SMTP_OAUTH_TENANT_ID,
+        clientId: env.FIGO_SMTP_OAUTH_CLIENT_ID,
+        clientSecret: env.FIGO_SMTP_OAUTH_CLIENT_SECRET,
+      }),
     },
   },
 } as const satisfies Record<string, CompanyDefinition>;

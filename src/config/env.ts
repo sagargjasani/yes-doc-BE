@@ -12,7 +12,9 @@ export const env = cleanEnv(process.env, {
   FRONTEND_URL: str({ devDefault: 'http://localhost:5173' }),
   FIGO_FRONTEND_URL: str({ devDefault: 'http://figo.localhost:5173' }),
 
-  // Outbound email. With no SMTP_HOST, mail goes to an Ethereal test inbox (nothing is delivered).
+  // Each Company's outbound mailbox (see src/config/companies.ts). The unprefixed settings are Yes
+  // Doc's; the FIGO_ ones are Figo's. A Company with no SMTP host has no mailbox: its mail goes to an
+  // Ethereal test inbox outside production (nothing is delivered), and is not sent in production.
   SMTP_HOST: str({ default: '' }),
   SMTP_PORT: port({ default: 587 }),
   SMTP_SECURE: bool({ default: false }),
@@ -24,6 +26,17 @@ export const env = cleanEnv(process.env, {
   SMTP_OAUTH_CLIENT_SECRET: str({ default: '' }),
   EMAIL_FROM: str({ default: '"Yesdoc Healthcare" <compliance@yesdochealthcare.co.uk>' }),
   EMAIL_REPLY_TO: str({ default: 'compliance@yesdochealthcare.co.uk' }),
+  FIGO_SMTP_HOST: str({ default: '' }),
+  FIGO_SMTP_PORT: port({ default: 587 }),
+  FIGO_SMTP_SECURE: bool({ default: false }),
+  FIGO_SMTP_USER: str({ default: '' }),
+  FIGO_SMTP_PASS: str({ default: '' }),
+  FIGO_SMTP_OAUTH_TENANT_ID: str({ default: '' }),
+  FIGO_SMTP_OAUTH_CLIENT_ID: str({ default: '' }),
+  FIGO_SMTP_OAUTH_CLIENT_SECRET: str({ default: '' }),
+  // Figo's sender is required in production, like its web address, even before it has a mailbox.
+  FIGO_EMAIL_FROM: str({ devDefault: '"Figo" <compliance@figo.localhost>' }),
+  FIGO_EMAIL_REPLY_TO: str({ devDefault: 'compliance@figo.localhost' }),
   // Public base URL of each Company's email artwork: this server's /email-assets on that Company's
   // API hostname in production. A CDN must mirror src/emails/templates/static, where Figo's artwork
   // is in figo/. EMAIL_ASSET_BASE_URL is Yes Doc's.

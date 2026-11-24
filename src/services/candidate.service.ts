@@ -19,7 +19,11 @@ import { CompanyKey } from '../config/companies';
 import { assertCandidateContactFree } from './contactUniqueness.service';
 
 export class CandidateService {
-  /** Adds a Candidate to `company`: their account and profile both belong to it, for good. Returns the profile. */
+  /**
+   * Adds a Candidate to `company`: their account and profile both belong to it, for good. Returns the
+   * profile, and whether the invitation to set a password was sent: false when it was not asked for,
+   * or could not be sent (the Candidate is still added; ADR 0001).
+   */
   async addCandidate(data: AddCandidateDto, company: CompanyKey) {
     await assertCandidateContactFree(company, data);
 
@@ -69,11 +73,9 @@ export class CandidateService {
       await session.commitTransaction();
 
       // 4. Send email (outside of transaction since it's external)
-      if (data.sendRegistrationLink) {
-        await sendAccountSetupEmail(newUser, resetToken);
-      }
+      const invitationSent = data.sendRegistrationLink ? await sendAccountSetupEmail(newUser, resetToken) : false;
 
-      return candidateProfile;
+      return { profile: candidateProfile, invitationSent };
     } catch (error) {
       await session.abortTransaction();
       throw error;
