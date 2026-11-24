@@ -16,9 +16,11 @@ import { downloadS3File, generatePresignedGetUrl, uploadS3File, getCandidateS3Ke
 import { formatDates } from '../utils/formatters';
 import { generateDocx } from '../utils/docx';
 import { applicationFormsList } from '../constants/applicationFormsList';
+import { CompanyKey } from '../config/companies';
 
 export class CandidateService {
-  async addCandidate(data: AddCandidateDto) {
+  /** Adds a Candidate to `company`: their account and profile both belong to it, for good. Returns the profile. */
+  async addCandidate(data: AddCandidateDto, company: CompanyKey) {
     // Check if email already exists
     const existingUser = await UserModel.findOne({ email: data.email });
     if (existingUser) {
@@ -42,11 +44,13 @@ export class CandidateService {
         mobile: data.mobile,
         password: hashedPassword,
         role: Role.CANDIDATE,
+        company,
       }], { session });
 
       // 2. Create CandidateProfile
-      const candidateProfile = await CandidateProfileModel.create([{
+      const [candidateProfile] = await CandidateProfileModel.create([{
         user: newUser._id,
+        company,
         firstName: newUser.firstName,
         middleName: newUser.middleName,
         lastName: newUser.lastName,
@@ -73,12 +77,7 @@ export class CandidateService {
         await sendAccountSetupEmail(newUser, resetToken);
       }
 
-      const userResponse = newUser.toObject();
-      delete (userResponse as any).password;
-      delete (userResponse as any).resetPasswordToken;
-      delete (userResponse as any).resetPasswordExpires;
-
-      return userResponse;
+      return candidateProfile;
     } catch (error) {
       await session.abortTransaction();
       throw error;

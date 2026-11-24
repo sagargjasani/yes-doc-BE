@@ -20,11 +20,12 @@ import {
 } from '../controllers/candidateTraining.controller';
 import { generateComplianceForms } from '../controllers/compliance.controller';
 import { validateDto } from '../middlewares/validate.middleware';
+import { requireSelectedCompany } from '../middlewares/company.middleware';
 import { UpdateCandidateTrainingsDto } from '../validation/candidateTraining.dto';
 
 const router = Router();
 
-router.post('/add-candidate', requireAuth, addCandidate);
+router.post('/add-candidate', requireAuth, requireSelectedCompany, addCandidate);
 router.post('/send-registration-link', requireAuth, sendRegistrationLink);
 router.get('/me', requireAuth, getMe);
 router.put('/submit-application-form', requireAuth, submitApplicationForm);

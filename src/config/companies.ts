@@ -1,0 +1,23 @@
+/**
+ * The Companies a Candidate can belong to. Each Candidate belongs to exactly one, fixed when staff
+ * add them. The list is fixed in code: a third Company is a code change.
+ *
+ * This is the backend's single definition of each Company. Nothing else repeats a key or a name.
+ */
+interface CompanyDefinition {
+  /** Shown to staff, e.g. in the Company selector and on the Candidate page. */
+  displayName: string;
+}
+
+export const COMPANIES = {
+  yesdoc: { displayName: 'Yes Doc' },
+  figo: { displayName: 'Figo' },
+} as const satisfies Record<string, CompanyDefinition>;
+
+/** A Company's key: what is stored on records and sent in the `X-Company` header. */
+export type CompanyKey = keyof typeof COMPANIES;
+
+export const COMPANY_KEYS = Object.keys(COMPANIES) as CompanyKey[];
+
+export const isCompanyKey = (value: unknown): value is CompanyKey =>
+  typeof value === 'string' && Object.hasOwn(COMPANIES, value);

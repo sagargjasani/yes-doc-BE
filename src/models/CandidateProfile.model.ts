@@ -2,6 +2,7 @@ import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { User } from './User.model';
 import { formatName } from '../utils/formatters';
+import { COMPANY_KEYS, CompanyKey } from '../config/companies';
 
 export enum VisaType {
   BRITISH_IRISH = 'BRITISH_IRISH',
@@ -22,6 +23,11 @@ export enum DocumentStatus {
 export class CandidateProfile extends TimeStamps {
   @prop({ ref: () => User, required: true, unique: true })
   public user!: Ref<User>;
+
+  // Same Company as the Candidate's account, stamped when staff add them. Candidates added before
+  // Companies existed have none: required only on the add Candidate path for now.
+  @prop({ type: () => String, enum: COMPANY_KEYS })
+  public company?: CompanyKey;
 
   @prop({ type: () => String, required: true, trim: true, set: formatName })
   public firstName!: string;

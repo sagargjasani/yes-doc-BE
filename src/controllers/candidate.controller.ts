@@ -5,6 +5,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { AppError } from '../utils/AppError';
 import logger from '../utils/logger';
+import { selectedCompanyOf } from '../middlewares/company.middleware';
 
 export const addCandidate = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -16,7 +17,7 @@ export const addCandidate = async (req: Request, res: Response, next: NextFuncti
       throw new AppError(`Validation failed: ${messages.join(', ')}`, 400);
     }
 
-    const newCandidate = await candidateService.addCandidate(dto);
+    const newCandidate = await candidateService.addCandidate(dto, selectedCompanyOf(req));
 
     res.status(201).json({
       status: 'success',
