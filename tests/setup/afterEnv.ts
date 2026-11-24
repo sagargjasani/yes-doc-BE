@@ -18,6 +18,11 @@ jest.mock('../../src/services/s3.service', () => {
 
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGO_URI!);
+  // Let collection and index creation finish before any test or the final dropDatabase. On the
+  // replica set a drop is slow enough that startup still running alongside it fails the suite
+  // ("database is in the process of being dropped"). The session store starts on any call.
+  await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
+  await new Promise((resolve) => sessionStore.length(resolve));
 });
 
 afterEach(async () => {
@@ -29,8 +34,5 @@ afterAll(async () => {
   await closeTestServer();
   await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
-  // A suite that never touches a session can finish before the store has connected;
-  // wait for it (any store call does) so close() doesn't interrupt its startup.
-  await new Promise((resolve) => sessionStore.length(resolve));
   await sessionStore.close();
 });
