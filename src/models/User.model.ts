@@ -1,7 +1,7 @@
 import { prop, getModelForClass } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { formatName } from '../utils/formatters';
-import { COMPANY_KEYS, CompanyKey } from '../config/companies';
+import { CompanyKey, companyProp } from '../config/companies';
 
 export enum Role {
   ADMIN = 'admin',
@@ -41,10 +41,8 @@ export class User extends TimeStamps {
   @prop({ type: () => Boolean, default: true })
   public isActive!: boolean;
 
-  // A Candidate's Company, stamped when staff add them. Staff accounts have none, and neither do
-  // Candidates added before Companies existed: required only on the add Candidate path for now.
-  // Immutable: once the account exists, no save or update changes it, including from none to one.
-  @prop({ type: () => String, enum: COMPANY_KEYS, immutable: true })
+  // A Candidate's Company (see companyProp). Staff accounts have none.
+  @companyProp()
   public company?: CompanyKey;
 }
 

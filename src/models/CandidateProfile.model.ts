@@ -2,7 +2,7 @@ import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { User } from './User.model';
 import { formatName } from '../utils/formatters';
-import { COMPANY_KEYS, CompanyKey } from '../config/companies';
+import { CompanyKey, companyProp } from '../config/companies';
 
 export enum VisaType {
   BRITISH_IRISH = 'BRITISH_IRISH',
@@ -24,10 +24,8 @@ export class CandidateProfile extends TimeStamps {
   @prop({ ref: () => User, required: true, unique: true })
   public user!: Ref<User>;
 
-  // Same Company as the Candidate's account, stamped when staff add them. Candidates added before
-  // Companies existed have none: required only on the add Candidate path for now.
-  // Immutable: once the profile exists, no save or update changes it, including from none to one.
-  @prop({ type: () => String, enum: COMPANY_KEYS, immutable: true })
+  // Same Company as the Candidate's account (see companyProp).
+  @companyProp()
   public company?: CompanyKey;
 
   @prop({ type: () => String, required: true, trim: true, set: formatName })
