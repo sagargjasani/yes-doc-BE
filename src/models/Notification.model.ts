@@ -1,6 +1,7 @@
 import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { User } from './User.model';
+import { CompanyKey, companyProp } from '../config/companies';
 
 export type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
@@ -23,6 +24,11 @@ export class NotificationAction {
 export class Notification extends TimeStamps {
   @prop({ ref: () => User, required: true, index: true })
   public user!: Ref<User>;
+
+  // The Company of the Candidate this notification concerns (see companyProp). None when it concerns
+  // no Candidate: staff then see it under both Companies.
+  @companyProp({ index: true })
+  public company?: CompanyKey;
 
   @prop({ required: true, type: String, trim: true })
   public title!: string;

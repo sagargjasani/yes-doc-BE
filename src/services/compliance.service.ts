@@ -288,6 +288,7 @@ export const generateComplianceForms = async (
       },
       {
         candidate: candidateId,
+        company: profile.company,
         s3Key,
         originalName: form.originalName,
         mimeType: DOCX_MIME_TYPE,

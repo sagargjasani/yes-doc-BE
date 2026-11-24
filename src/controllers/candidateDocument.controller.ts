@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { candidateDocumentService } from '../services/candidateDocument.service';
 import { ReviewDocumentsDto, SetVisaTypeDto } from '../validation/candidateDocument.dto';
 import logger from '../utils/logger';
+import { selectedCompanyOf } from '../middlewares/company.middleware';
 
 export const getMyDocumentChecklist = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -36,7 +37,7 @@ export const listSubmittedCandidates = async (req: Request, res: Response, next:
   try {
     const page = parseInt(req.query.page as string, 10);
     const limit = parseInt(req.query.limit as string, 10);
-    const result = await candidateDocumentService.listSubmitted(page, limit);
+    const result = await candidateDocumentService.listSubmitted(selectedCompanyOf(req), page, limit);
 
     res.status(200).json({
       status: 'success',

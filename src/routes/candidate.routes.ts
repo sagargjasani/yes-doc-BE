@@ -30,8 +30,8 @@ router.post('/send-registration-link', requireAuth, sendRegistrationLink);
 router.get('/me', requireAuth, getMe);
 router.put('/submit-application-form', requireAuth, submitApplicationForm);
 
-router.get('/search', requireAuth, searchCandidates);
-router.get('/application-form', requireAuth, getSubmittedApplicationForms);
+router.get('/search', requireAuth, requireSelectedCompany, searchCandidates);
+router.get('/application-form', requireAuth, requireSelectedCompany, getSubmittedApplicationForms);
 router.get('/application-form/:id', requireAuth, getApplicationFormById);
 router.put('/application-form/:id/approve', requireAuth, approveApplicationForm);
 router.put('/application-form/:id/changes-required', requireAuth, requestApplicationFormChanges);

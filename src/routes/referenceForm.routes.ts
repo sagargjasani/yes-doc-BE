@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/auth.middleware';
+import { requireSelectedCompany } from '../middlewares/company.middleware';
 import {
   sendReferenceRequest,
   getCandidateReferencesStatus,
@@ -23,7 +24,7 @@ router.post('/public/:token/confirm-upload', confirmPublicUpload);
 // Protected routes for admin / compliance / consultant
 router.post('/send', requireAuth, sendReferenceRequest);
 router.get('/candidate/:candidateId', requireAuth, getCandidateReferencesStatus);
-router.get('/submitted', requireAuth, getSubmittedReferenceForms);
+router.get('/submitted', requireAuth, requireSelectedCompany, getSubmittedReferenceForms);
 router.post('/:id/approve', requireAuth, approveReferenceForm);
 router.post('/:id/reject', requireAuth, rejectReferenceForm);
 

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import notificationService from '../services/notification.service';
 import { AppError } from '../utils/AppError';
+import { selectedCompanyIfStaff } from '../middlewares/company.middleware';
 
 export const getNotifications = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -9,7 +10,13 @@ export const getNotifications = async (req: Request, res: Response, next: NextFu
     const limit = parseInt(req.query.limit as string, 10) || 20;
     const unreadOnly = req.query.unreadOnly === 'true';
 
-    const result = await notificationService.getUserNotifications(userId, page, limit, unreadOnly);
+    const result = await notificationService.getUserNotifications(
+      userId,
+      selectedCompanyIfStaff(req),
+      page,
+      limit,
+      unreadOnly
+    );
 
     res.status(200).json({
       status: 'success',
@@ -23,7 +30,7 @@ export const getNotifications = async (req: Request, res: Response, next: NextFu
 export const getUnreadCount = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.session.userId!;
-    const count = await notificationService.getUnreadCount(userId);
+    const count = await notificationService.getUnreadCount(userId, selectedCompanyIfStaff(req));
 
     res.status(200).json({
       status: 'success',
@@ -56,7 +63,7 @@ export const markAsRead = async (req: Request, res: Response, next: NextFunction
 export const markAllAsRead = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.session.userId!;
-    await notificationService.markAllAsRead(userId);
+    await notificationService.markAllAsRead(userId, selectedCompanyIfStaff(req));
 
     res.status(200).json({
       status: 'success',
@@ -89,7 +96,7 @@ export const deleteNotification = async (req: Request, res: Response, next: Next
 export const clearAllNotifications = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.session.userId!;
-    await notificationService.clearAll(userId);
+    await notificationService.clearAll(userId, selectedCompanyIfStaff(req));
 
     res.status(200).json({
       status: 'success',

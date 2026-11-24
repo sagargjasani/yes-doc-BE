@@ -1,12 +1,17 @@
 import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { CandidateProfile } from './CandidateProfile.model';
+import { CompanyKey, companyProp } from '../config/companies';
 
 export type ReferenceFormStatus = 'NOT_SENT' | 'SENT' | 'SUBMITTED' | 'APPROVED';
 
 export class ReferenceForm extends TimeStamps {
   @prop({ ref: () => CandidateProfile, required: true })
   public candidate!: Ref<CandidateProfile>;
+
+  // The Candidate's Company, copied when the Reference Form is created (see companyProp)
+  @companyProp({ required: true, index: true })
+  public company!: CompanyKey;
 
   @prop({ type: () => Number, required: true, enum: [1, 2] })
   public refereeIndex!: number;

@@ -10,6 +10,7 @@ import { appUrl } from '../emails/links';
 import { sendEmail } from '../emails/send';
 import type { ReviewDecisionDto } from '../validation/candidateDocument.dto';
 import { AppError } from '../utils/AppError';
+import { CompanyKey } from '../config/companies';
 
 /** Candidates uploading against a Required Document follow the Upload rules; staff uploads do not. */
 export const isRequiredDocumentUpload = (role: Role, category: string) =>
@@ -83,6 +84,8 @@ export interface DocumentChecklist {
 
 /** What a Reviewer sees for one Candidate: Pending Candidate Documents first. */
 export interface DocumentReviewView {
+  /** The Candidate's Company, whatever the Reviewer's Selected Company. */
+  company: CompanyKey;
   visaType: VisaType | null;
   visaTypeLabel: string | null;
   documentStatus: DocumentStatus;
@@ -268,6 +271,7 @@ export class CandidateDocumentService {
     return DocumentModel.findOneAndUpdate(
       filter,
       {
+        company: target.profile.company,
         s3Key,
         originalName: target.originalName,
         mimeType,
@@ -327,12 +331,12 @@ export class CandidateDocumentService {
     return this.buildCandidateChecklist(profile);
   }
 
-  /** Candidates awaiting a Reviewer: Document Status Submitted, oldest Submission first, one page at a time. */
-  async listSubmitted(page: number, limit: number) {
+  /** `company`'s Candidates awaiting a Reviewer: Document Status Submitted, oldest Submission first, one page at a time. */
+  async listSubmitted(company: CompanyKey, page: number, limit: number) {
     // Missing, non-numeric or non-positive values fall back to the defaults
     const pageNum = page > 0 ? page : 1;
     const limitNum = Math.min(MAX_PAGE_SIZE, limit > 0 ? limit : DEFAULT_PAGE_SIZE);
-    const filter = { documentStatus: DocumentStatus.SUBMITTED };
+    const filter = { company, documentStatus: DocumentStatus.SUBMITTED };
 
     const [total, candidates] = await Promise.all([
       CandidateProfileModel.countDocuments(filter),
@@ -360,6 +364,7 @@ export class CandidateDocumentService {
 
     const { visaType, documentStatus, checklist } = await this.buildChecklist(profile);
     return {
+      company: profile.company,
       visaType,
       visaTypeLabel: getVisaTypeLabel(visaType),
       documentStatus,

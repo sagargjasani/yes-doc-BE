@@ -107,6 +107,7 @@ describe('Candidate document checklist', () => {
     await agent.put('/api/candidate-documents/me/visa-type').send({ visaType: 'BRITISH_IRISH' });
     await DocumentModel.create({
       candidate: profile!._id,
+      company: profile!.company,
       s3Key: 'k/passport.pdf',
       documentName: 'Passport',
       originalName: 'my-passport.pdf',
@@ -116,6 +117,7 @@ describe('Candidate document checklist', () => {
     });
     await DocumentModel.create({
       candidate: profile!._id,
+      company: profile!.company,
       s3Key: 'k/cv-form.docx',
       documentName: 'CV',
       originalName: 'CV.docx',

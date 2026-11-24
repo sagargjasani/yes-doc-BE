@@ -27,7 +27,7 @@ export class CandidateProfile extends TimeStamps {
   public user!: Ref<User>;
 
   // Same Company as the Candidate's account (see companyProp).
-  @companyProp({ required: true })
+  @companyProp({ required: true, index: true })
   public company!: CompanyKey;
 
   @prop({ type: () => String, required: true, trim: true, set: formatName })

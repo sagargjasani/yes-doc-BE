@@ -84,7 +84,7 @@ export const submitApplicationForm = async (req: Request, res: Response, next: N
 
 export const getSubmittedApplicationForms = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const forms = await candidateService.getSubmittedApplicationForms();
+    const forms = await candidateService.getSubmittedApplicationForms(selectedCompanyOf(req));
     res.status(200).json({
       status: 'success',
       data: forms,
@@ -153,7 +153,7 @@ export const searchCandidates = async (req: Request, res: Response, next: NextFu
     const page = parseInt(req.query.page as string, 10) || 1;
     const limit = parseInt(req.query.limit as string, 10) || 10;
 
-    const result = await candidateService.searchCandidates(q, page, limit);
+    const result = await candidateService.searchCandidates(selectedCompanyOf(req), q, page, limit);
 
     res.status(200).json({
       status: 'success',

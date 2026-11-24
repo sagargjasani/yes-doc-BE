@@ -126,8 +126,9 @@ export class CandidateService {
     return profile;
   }
 
-  async getSubmittedApplicationForms() {
-    const profiles = await CandidateProfileModel.find({ applicationStatus: 'APPLICATION_FORM_SUBMITTED' })
+  /** The application forms of `company`'s Candidates that await a decision from staff. */
+  async getSubmittedApplicationForms(company: CompanyKey) {
+    const profiles = await CandidateProfileModel.find({ company, applicationStatus: 'APPLICATION_FORM_SUBMITTED' })
       .populate('consultant', 'firstName lastName email')
       .select('firstName middleName lastName consultant updatedAt applicationStatus');
     return profiles;
@@ -198,6 +199,7 @@ export class CandidateService {
           { candidate: id, category: DocumentCategory.FORM, documentName: form.documentName },
           {
             candidate: id,
+            company: profile.company,
             s3Key,
             originalName: form.originalName,
             mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -241,7 +243,8 @@ export class CandidateService {
     return profile;
   }
 
-  async searchCandidates(q: string, page = 1, limit = 10) {
+  /** The Candidates of `company` whose name or email matches `q`, newest first. */
+  async searchCandidates(company: CompanyKey, q: string, page = 1, limit = 10) {
     const trimmedQ = q.trim();
     if (!trimmedQ || trimmedQ.length < 3) {
       return {
@@ -263,6 +266,7 @@ export class CandidateService {
     const regex = new RegExp(trimmedQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
     const filter = {
+      company,
       $or: [
         { firstName: { $regex: regex } },
         { lastName: { $regex: regex } },

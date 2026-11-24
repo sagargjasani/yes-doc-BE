@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import * as referenceFormService from '../services/referenceForm.service';
+import { selectedCompanyOf } from '../middlewares/company.middleware';
 
 export const sendReferenceRequest = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -84,7 +85,7 @@ export const submitPublicReferenceForm = async (req: Request, res: Response, nex
 
 export const getSubmittedReferenceForms = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const result = await referenceFormService.getSubmittedReferenceForms();
+    const result = await referenceFormService.getSubmittedReferenceForms(selectedCompanyOf(req));
     res.status(200).json({
       status: 'success',
       data: result,

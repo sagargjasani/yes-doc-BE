@@ -76,3 +76,12 @@ export const loginAs = async (
 
   return { agent, user, profile };
 };
+
+/** A logged-in Candidate in `company`, with their profile id as `id`. */
+export const candidateIn = async (company: CompanyKey, profileOverrides: Partial<CandidateProfile> = {}) => {
+  const candidate = await loginAs(Role.CANDIDATE, profileOverrides, { candidateCompany: company });
+  return { ...candidate, id: candidate.profile!._id.toString() };
+};
+
+/** An agent logged in as a staff user whose Selected Company is `company`. */
+export const staffIn = async (company: CompanyKey) => (await loginAs(Role.ADMIN, {}, { selectedCompany: company })).agent;

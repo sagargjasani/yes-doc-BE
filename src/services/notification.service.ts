@@ -4,6 +4,7 @@ import NotificationModel, {
   NotificationType,
 } from '../models/Notification.model';
 import UserModel, { Role } from '../models/User.model';
+import { CompanyKey } from '../config/companies';
 import { getIO } from './socket.service';
 import logger from '../utils/logger';
 
@@ -13,6 +14,11 @@ export interface SendNotificationOptions {
   type?: NotificationType;
   action?: NotificationAction;
   persist?: boolean; // Default is true
+  /**
+   * The Company of the Candidate the notification concerns. Leave it out when it concerns no
+   * Candidate: staff then see it under both Companies.
+   */
+  company?: CompanyKey;
 }
 
 export interface NotificationPayload {
@@ -24,7 +30,17 @@ export interface NotificationPayload {
   isRead: boolean;
   createdAt: Date;
   persist: boolean;
+  company?: CompanyKey;
 }
+
+/**
+ * The filter for one user's notifications. With a Company, only those that concern its Candidates and
+ * those that concern no Candidate; without one (a Candidate's own notifications), all of them.
+ */
+const notificationsFilter = (userId: string, company?: CompanyKey) => ({
+  user: new mongoose.Types.ObjectId(userId),
+  ...(company && { company: { $in: [company, null] } }),
+});
 
 export class NotificationService {
   /**
@@ -43,6 +59,7 @@ export class NotificationService {
           message: options.message,
           type: options.type || 'info',
           action: options.action,
+          company: options.company,
           isRead: false,
         });
         savedNotificationId = doc._id.toString();
@@ -60,6 +77,7 @@ export class NotificationService {
       isRead: false,
       createdAt,
       persist,
+      company: options.company,
     };
 
     try {
@@ -88,6 +106,7 @@ export class NotificationService {
           message: options.message,
           type,
           action: options.action,
+          company: options.company,
           isRead: false,
         }));
         await NotificationModel.insertMany(docs);
@@ -104,6 +123,7 @@ export class NotificationService {
       isRead: false,
       createdAt,
       persist,
+      company: options.company,
     };
 
     try {
@@ -137,6 +157,7 @@ export class NotificationService {
             message: options.message,
             type,
             action: options.action,
+            company: options.company,
             isRead: false,
           }));
           await NotificationModel.insertMany(docs);
@@ -154,6 +175,7 @@ export class NotificationService {
       isRead: false,
       createdAt,
       persist,
+      company: options.company,
     };
 
     try {
@@ -186,6 +208,7 @@ export class NotificationService {
             message: options.message,
             type,
             action: options.action,
+            company: options.company,
             isRead: false,
           }));
           await NotificationModel.insertMany(docs);
@@ -203,6 +226,7 @@ export class NotificationService {
       isRead: false,
       createdAt,
       persist,
+      company: options.company,
     };
 
     try {
@@ -216,13 +240,10 @@ export class NotificationService {
   }
 
   /**
-   * Get user's notifications with pagination
+   * Get user's notifications with pagination, for `company` (see notificationsFilter)
    */
-  public async getUserNotifications(userId: string, page = 1, limit = 20, unreadOnly = false) {
-    const query: Record<string, any> = { user: new mongoose.Types.ObjectId(userId) };
-    if (unreadOnly) {
-      query.isRead = false;
-    }
+  public async getUserNotifications(userId: string, company: CompanyKey | undefined, page = 1, limit = 20, unreadOnly = false) {
+    const query = { ...notificationsFilter(userId, company), ...(unreadOnly && { isRead: false }) };
 
     const skip = (page - 1) * limit;
 
@@ -233,7 +254,7 @@ export class NotificationService {
         .limit(limit)
         .lean(),
       NotificationModel.countDocuments(query),
-      NotificationModel.countDocuments({ user: new mongoose.Types.ObjectId(userId), isRead: false }),
+      NotificationModel.countDocuments({ ...notificationsFilter(userId, company), isRead: false }),
     ]);
 
     return {
@@ -249,13 +270,10 @@ export class NotificationService {
   }
 
   /**
-   * Get unread count for a user
+   * Get unread count for a user, for `company` (see notificationsFilter)
    */
-  public async getUnreadCount(userId: string): Promise<number> {
-    return NotificationModel.countDocuments({
-      user: new mongoose.Types.ObjectId(userId),
-      isRead: false,
-    });
+  public async getUnreadCount(userId: string, company: CompanyKey | undefined): Promise<number> {
+    return NotificationModel.countDocuments({ ...notificationsFilter(userId, company), isRead: false });
   }
 
   /**
@@ -271,11 +289,11 @@ export class NotificationService {
   }
 
   /**
-   * Mark all notifications of a user as read
+   * Mark all notifications of a user as read, for `company` (see notificationsFilter)
    */
-  public async markAllAsRead(userId: string) {
+  public async markAllAsRead(userId: string, company: CompanyKey | undefined) {
     const result = await NotificationModel.updateMany(
-      { user: new mongoose.Types.ObjectId(userId), isRead: false },
+      { ...notificationsFilter(userId, company), isRead: false },
       { $set: { isRead: true, readAt: new Date() } }
     );
     return result;
@@ -292,12 +310,10 @@ export class NotificationService {
   }
 
   /**
-   * Clear all notifications of a user
+   * Clear all notifications of a user, for `company` (see notificationsFilter)
    */
-  public async clearAll(userId: string) {
-    return NotificationModel.deleteMany({
-      user: new mongoose.Types.ObjectId(userId),
-    });
+  public async clearAll(userId: string, company: CompanyKey | undefined) {
+    return NotificationModel.deleteMany(notificationsFilter(userId, company));
   }
 }
 

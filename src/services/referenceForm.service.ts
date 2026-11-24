@@ -14,6 +14,7 @@ import { appUrl } from '../emails/links';
 import { sendEmail } from '../emails/send';
 import { REFERENCE_FORM_LINK_DAYS } from '../constants/linkExpiry';
 import logger from '../utils/logger';
+import { CompanyKey } from '../config/companies';
 
 dayjs.extend(customParseFormat);
 
@@ -108,6 +109,7 @@ export const sendReferenceRequest = async (candidateId: string, refereeIndex: nu
   } else {
     refForm = await ReferenceFormModel.create({
       candidate: candidate._id,
+      company: candidate.company,
       refereeIndex,
       refereeName,
       refereeEmail,
@@ -139,6 +141,7 @@ export const getCandidateReferencesStatus = async (candidateId: string) => {
   }
   const forms = await ReferenceFormModel.find({ candidate: candidateId });
   return {
+    company: candidate.company,
     candidateReferenceStatus: candidate.referenceStatus || 'NOT_SENT',
     ref1: forms.find((f) => f.refereeIndex === 1) || null,
     ref2: forms.find((f) => f.refereeIndex === 2) || null,
@@ -183,6 +186,7 @@ export const confirmPublicUpload = async (token: string, payload: any) => {
     { candidate: refForm.candidate, category: category || DocumentCategory.FORM, documentName },
     {
       candidate: refForm.candidate,
+      company: refForm.company,
       s3Key,
       originalName,
       mimeType,
@@ -266,8 +270,10 @@ export const submitPublicReferenceForm = async (token: string, formData: Record<
   return refForm;
 };
 
-export const getSubmittedReferenceForms = async () => {
+/** The Reference Forms about `company`'s Candidates that Referees have filled in and staff have yet to decide on. */
+export const getSubmittedReferenceForms = async (company: CompanyKey) => {
   const forms = await ReferenceFormModel.find({
+    company,
     status: 'SUBMITTED',
   })
     .populate<{ candidate: any }>({
@@ -354,6 +360,7 @@ export const approveReferenceForm = async (formId: string) => {
       { candidate: candidateId, category: DocumentCategory.FORM, documentName: `Reference Form ${refForm.refereeIndex}` },
       {
         candidate: candidateId,
+        company: refForm.company,
         s3Key: uploadKey,
         originalName: `Reference Form ${refForm.refereeIndex}.docx`,
         mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

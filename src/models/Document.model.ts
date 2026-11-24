@@ -1,6 +1,7 @@
 import { prop, getModelForClass, Ref } from '@typegoose/typegoose';
 import { TimeStamps } from '@typegoose/typegoose/lib/defaultClasses';
 import { CandidateProfile } from './CandidateProfile.model';
+import { CompanyKey, companyProp } from '../config/companies';
 
 export enum DocumentCategory {
   DOCUMENT = 'Document',
@@ -22,6 +23,10 @@ export const documentCategoryValues: DocumentCategory[] = Object.values(Document
 export class Document extends TimeStamps {
   @prop({ ref: () => CandidateProfile, required: true })
   public candidate!: Ref<CandidateProfile>;
+
+  // The Candidate's Company, copied when the Document is created (see companyProp)
+  @companyProp({ required: true, index: true })
+  public company!: CompanyKey;
 
   @prop({ type: () => String, required: true, unique: true })
   public s3Key!: string;

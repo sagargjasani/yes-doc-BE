@@ -10,6 +10,7 @@ import {
   setMyVisaType,
   submitMyDocuments,
 } from '../controllers/candidateDocument.controller';
+import { requireSelectedCompany } from '../middlewares/company.middleware';
 import { ReviewDocumentsDto, SetVisaTypeDto } from '../validation/candidateDocument.dto';
 
 const router = Router();
@@ -23,7 +24,7 @@ router.post('/me/submit', requireRole(Role.CANDIDATE), submitMyDocuments);
 
 // Reviewers
 const reviewersOnly = requireRole(Role.ADMIN, Role.CONSULTANT, Role.COMPLIANCE);
-router.get('/submitted', reviewersOnly, listSubmittedCandidates);
+router.get('/submitted', reviewersOnly, requireSelectedCompany, listSubmittedCandidates);
 router.get('/:candidateId', reviewersOnly, getCandidateDocumentsForReview);
 router.post('/:candidateId/review', reviewersOnly, validateDto(ReviewDocumentsDto), reviewCandidateDocuments);
 

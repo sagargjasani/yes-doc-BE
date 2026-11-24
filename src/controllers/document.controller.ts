@@ -133,6 +133,7 @@ export const confirmUpload = async (req: Request, res: Response, next: NextFunct
       document = await DocumentModel.findOneAndUpdate(
         { candidate: candidateProfile._id, category, documentName },
         {
+          company: candidateProfile.company,
           s3Key,
           originalName,
           mimeType,
