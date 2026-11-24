@@ -1,7 +1,10 @@
+import request from 'supertest';
+import { env } from '../src/config/env';
 import { Role } from '../src/models/User.model';
 import UserModel from '../src/models/User.model';
 import CandidateProfileModel from '../src/models/CandidateProfile.model';
 import { loginAs } from './helpers/auth';
+import { getTestServer } from './helpers/server';
 
 const ADD_CANDIDATE = '/api/candidates/add-candidate';
 
@@ -79,6 +82,17 @@ describe('adding a Candidate', () => {
     expect(Object.keys(res.body.data)).not.toEqual(
       expect.arrayContaining([expect.stringMatching(/password|token/i)])
     );
+  });
+
+  it('lets the staff app send the Selected Company from its own origin', async () => {
+    const preflight = await request(getTestServer())
+      .options(ADD_CANDIDATE)
+      .set('Origin', env.FRONTEND_URL)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type,x-company');
+
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-headers']).toMatch(/\bx-company\b/i);
   });
 
   it('ignores the header from a Candidate session, so a Candidate cannot add anyone', async () => {
