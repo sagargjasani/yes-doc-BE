@@ -1,5 +1,6 @@
 import { Role } from '../src/models/User.model';
 import UserModel from '../src/models/User.model';
+import CandidateProfileModel from '../src/models/CandidateProfile.model';
 import { loginAs } from './helpers/auth';
 
 const ADD_CANDIDATE = '/api/candidates/add-candidate';
@@ -39,4 +40,55 @@ describe('adding a Candidate', () => {
       expect(account).toMatchObject({ email: candidate.email, role: Role.CANDIDATE, company });
     }
   );
+
+  it.each([
+    ['missing', undefined],
+    ['unknown', 'acme'],
+    ['empty', ''],
+    ['not exactly a key', 'Figo'],
+  ])('is rejected when the Selected Company is %s, and creates nothing', async (_, header) => {
+    const staff = (await loginAs(Role.ADMIN, {}, { company: null })).agent;
+    const candidate = await newCandidate();
+
+    const req = staff.post(ADD_CANDIDATE);
+    if (header !== undefined) req.set('X-Company', header);
+    const res = await req.send(candidate);
+
+    expect(res.status).toBe(400);
+    expect(await UserModel.countDocuments({ email: candidate.email })).toBe(0);
+    expect(await CandidateProfileModel.countDocuments({ email: candidate.email })).toBe(0);
+  });
+
+  it('takes the Company from the Selected Company, never from the form', async () => {
+    const staff = (await loginAs(Role.ADMIN, {}, { company: 'yesdoc' })).agent;
+    const candidate = await newCandidate();
+
+    const res = await staff.post(ADD_CANDIDATE).send({ ...candidate, company: 'figo' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.company).toBe('yesdoc');
+    expect(await UserModel.findById(res.body.data.user)).toMatchObject({ company: 'yesdoc' });
+  });
+
+  it('responds with the profile only: no password or token fields', async () => {
+    const staff = (await loginAs(Role.ADMIN)).agent;
+
+    const res = await staff.post(ADD_CANDIDATE).send({ ...(await newCandidate()), sendRegistrationLink: true });
+
+    expect(res.status).toBe(201);
+    expect(Object.keys(res.body.data)).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/password|token/i)])
+    );
+  });
+
+  it('ignores the header from a Candidate session, so a Candidate cannot add anyone', async () => {
+    const { agent: candidateSession } = await loginAs(Role.CANDIDATE);
+    const candidate = await newCandidate();
+
+    const res = await candidateSession.post(ADD_CANDIDATE).set('X-Company', 'figo').send(candidate);
+
+    expect(res.status).toBe(400);
+    expect(await UserModel.countDocuments({ email: candidate.email })).toBe(0);
+    expect(await CandidateProfileModel.countDocuments({ email: candidate.email })).toBe(0);
+  });
 });
