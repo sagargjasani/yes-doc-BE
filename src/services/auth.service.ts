@@ -1,10 +1,7 @@
-import mongoose from 'mongoose';
 import dayjs from 'dayjs';
 import crypto from 'crypto';
-import UserModel, { Role, User } from '../models/User.model';
-import CandidateProfileModel from '../models/CandidateProfile.model';
+import UserModel from '../models/User.model';
 import {
-  RegisterDto,
   LoginDto,
   ForgotPasswordDto,
   ResetPasswordDto,
@@ -18,72 +15,6 @@ import { sendEmail } from '../emails/send';
 import { PASSWORD_RESET_LINK_HOURS } from '../constants/linkExpiry';
 
 export class AuthService {
-  async register(data: RegisterDto, currentUser?: User) {
-    // 1. Check authorization based on roles
-    if (data.role === Role.ADMIN) {
-      throw new AppError('Cannot register an admin user through this endpoint.', 403);
-    }
-
-    if ((data.role === Role.CONSULTANT || data.role === Role.COMPLIANCE) && currentUser?.role !== Role.ADMIN) {
-      throw new AppError(`Only admins can register ${data.role}s.`, 403);
-    }
-
-    if (data.role === Role.CANDIDATE && !currentUser) {
-      throw new AppError('Must be logged in to register a candidate.', 401);
-    }
-
-    // 2. Check if email already exists
-    const existingUser = await UserModel.findOne({ email: data.email });
-    if (existingUser) {
-      throw new AppError('Email already in use', 400);
-    }
-
-    const hashedPassword = await hashPassword(data.password);
-
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
-    try {
-      // 3. Create the User
-      const [newUser] = await UserModel.create([{
-        firstName: data.firstName,
-        middleName: data.middleName,
-        lastName: data.lastName,
-        email: data.email,
-        mobile: data.mobile,
-        password: hashedPassword,
-        role: data.role,
-      }], { session });
-
-      // 4. Create CandidateProfile if role is Candidate
-      if (data.role === Role.CANDIDATE) {
-        await CandidateProfileModel.create([{
-          user: newUser._id,
-          firstName: newUser.firstName,
-          middleName: newUser.middleName,
-          lastName: newUser.lastName,
-          email: newUser.email,
-          mobile: newUser.mobile,
-          joiningDate: data.joiningDate,
-          consultant: data.consultant || null,
-          relationship: data.relationship,
-        }] as any, { session });
-      }
-
-      await session.commitTransaction();
-
-      const userResponse = newUser.toObject();
-      delete (userResponse as any).password;
-
-      return userResponse;
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
-    }
-  }
-
   async login(data: LoginDto) {
     const user = await UserModel.findOne({ email: data.email }).select('+password');
     if (!user) {

@@ -1,6 +1,5 @@
-import { IsEmail, IsString, IsNotEmpty, MinLength, IsOptional, IsEnum } from 'class-validator';
+import { IsEmail, IsString, IsNotEmpty, MinLength, IsOptional } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { Role } from '../models/User.model';
 
 export class LoginDto {
   @IsEmail()
@@ -11,50 +10,6 @@ export class LoginDto {
   @IsString()
   @IsNotEmpty()
   password!: string;
-}
-
-export class RegisterDto {
-  @IsString()
-  @IsNotEmpty()
-  firstName!: string;
-
-  @IsString()
-  @IsOptional()
-  middleName?: string;
-
-  @IsString()
-  @IsNotEmpty()
-  lastName!: string;
-
-  @IsEmail()
-  @IsNotEmpty()
-  @Transform(({ value }) => value?.toLowerCase().trim())
-  email!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  mobile!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(6, { message: 'Password must be at least 6 characters long' })
-  password!: string;
-
-  @IsEnum(Role)
-  @IsNotEmpty()
-  role!: Role;
-
-  // Candidate specific fields
-  @IsOptional()
-  joiningDate?: Date;
-
-  @IsString()
-  @IsOptional()
-  consultant?: string; // Consultant User ID
-
-  @IsString()
-  @IsOptional()
-  relationship?: string;
 }
 
 export class ForgotPasswordDto {
