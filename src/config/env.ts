@@ -39,7 +39,7 @@ export const env = cleanEnv(process.env, {
   FIGO_SMTP_OAUTH_CLIENT_ID: str({ default: '' }),
   FIGO_SMTP_OAUTH_CLIENT_SECRET: str({ default: '' }),
   // Figo's sender is required in production, like its web address, even before it has a mailbox.
-  FIGO_EMAIL_FROM: str({ devDefault: '"Figo" <compliance@figo.localhost>' }),
+  FIGO_EMAIL_FROM: str({ devDefault: '"Figo Care" <compliance@figo.localhost>' }),
   FIGO_EMAIL_REPLY_TO: str({ devDefault: 'compliance@figo.localhost' }),
   // Public base URL of each Company's email artwork: this server's /email-assets on that Company's
   // API hostname in production. A CDN must mirror src/emails/templates/static, where Figo's artwork

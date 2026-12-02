@@ -182,7 +182,7 @@ describe('sendEmail', () => {
 
   it.each([
     ['yesdoc', 'Yesdoc Healthcare', 'https://app.yesdoc.test/reset-password/abc'],
-    ['figo', 'Figo', 'https://app.figo.test/reset-password/abc'],
+    ['figo', 'Figo Care', 'https://app.figo.test/reset-password/abc'],
   ] as const)("renders a %s email in that Company's brand, linking to its web address", async (company, name, resetUrl) => {
     const { sendEmail } = startWith({ ...MAILBOXES.yesdoc, ...MAILBOXES.figo });
 

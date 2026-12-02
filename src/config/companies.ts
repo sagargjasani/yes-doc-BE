@@ -264,28 +264,29 @@ export const COMPANIES = {
     webUrl: env.FIGO_FRONTEND_URL,
     apiHostname: env.FIGO_API_HOSTNAME,
     emailAssetBaseUrl: env.FIGO_EMAIL_ASSET_BASE_URL,
-    // PLACEHOLDER: every value in Figo's emailTheme, and its artwork in
-    // src/emails/templates/static/figo/, stands in for Figo's brand kit until the business supplies
-    // it. Replace them all before Figo Candidates are emailed.
+    // From Figo Care's letterhead, the page behind every template in src/assets/templates/figo/.
     emailTheme: {
-      name: 'Figo', // PLACEHOLDER
-      registrationNumber: '00000000', // PLACEHOLDER
-      phone: '00000000000', // PLACEHOLDER
-      website: 'figo.example', // PLACEHOLDER
-      addressLines: ['Placeholder address line 1', 'Placeholder town, postcode'], // PLACEHOLDER
-      signOff: 'The Figo Compliance Team', // PLACEHOLDER
-      // PLACEHOLDER colours, matching the placeholder artwork
+      name: 'Figo Care',
+      registrationNumber: '17029041',
+      phone: '02081294661',
+      // With www, as the letterhead prints it: the bare domain only redirects there.
+      website: 'www.figocare.co.uk',
+      addressLines: ['128 City Road', 'London EC1V 2NX'],
+      signOff: 'The Figo Care Compliance Team',
       colors: {
-        heading: '#1F4E5A',
-        accent: '#1E7F74',
-        accentLight: '#EAF6F4',
+        // The letterhead's dark green
+        heading: '#264D30',
+        // The letterhead's light green (#5DA043), darkened until white button text passes WCAG AA (4.5:1)
+        accent: '#468433',
+        accentLight: '#EEF5EB',
         text: '#2D2D3A',
         muted: '#6B6B7B',
         border: '#E6E6EC',
         page: '#F3F3F6',
         card: '#FFFFFF',
       },
-      images: { header: 'figo/header.png', footer: 'figo/footer.png' }, // PLACEHOLDER artwork
+      // Cut from the letterhead: its top strip, and the triangles from its bottom-left corner.
+      images: { header: 'figo/header.png', footer: 'figo/footer.png' },
     },
     mailbox: {
       from: env.FIGO_EMAIL_FROM,
