@@ -302,9 +302,10 @@ export const COMPANIES = {
         clientSecret: env.FIGO_SMTP_OAUTH_CLIENT_SECRET,
       }),
     },
-    // PLACEHOLDER: Figo's manifest and its template folder are copies of Yes Doc's, and the
-    // templates still carry Yesdoc Healthcare's name, address and phone. Replace both with Figo's
-    // own before Figo Candidates are sent any generated file. Changing them never affects Yes Doc.
+    // The Forms are Figo's own templates, one entry per file in its applicationForms folder. The
+    // five policies have no tags: each Candidate gets a copy as it stands.
+    // PLACEHOLDER: the Profile and Reference Form templates are still copies of Yes Doc's files.
+    // Changing Figo's manifest or templates never affects Yes Doc.
     generatedFiles: {
       folder: './src/assets/templates/figo',
       forms: [
@@ -315,34 +316,16 @@ export const COMPANIES = {
           s3FileName: 'Application Form.docx',
         },
         {
-          template: 'applicationForms/Agency-Handbook.docx',
-          documentName: 'AgencyHandbook',
-          originalName: 'Agency Handbook.docx',
-          s3FileName: 'Agency Handbook.docx',
-        },
-        {
-          template: 'applicationForms/Clinical-and-Medication-Scenerios-Assesment.docx',
-          documentName: 'ClinicalAndMedicationSceneriosAssesment',
-          originalName: 'Clinical And Medication Scenerios Assesment.docx',
-          s3FileName: 'Clinical And Medication Scenerios Assesment.docx',
-        },
-        {
-          template: 'applicationForms/Fitness-to-Work.docx',
-          documentName: 'FitnessToWork',
-          originalName: 'Fitness to Work.docx',
-          s3FileName: 'Fitness to Work.docx',
-        },
-        {
           template: 'applicationForms/GDPR-Agreement.docx',
           documentName: 'GDPRAgreement',
           originalName: 'GDPR Agreement.docx',
           s3FileName: 'GDPR Agreement.docx',
         },
         {
-          template: 'applicationForms/Job-Description.docx',
-          documentName: 'JobDescription',
-          originalName: 'Job Description.docx',
-          s3FileName: 'Job Description.docx',
+          template: 'applicationForms/GDPR-Policy.docx',
+          documentName: 'GDPRPolicy',
+          originalName: 'GDPR Policy.docx',
+          s3FileName: 'GDPR Policy.docx',
         },
         {
           template: 'applicationForms/Key-Information-Document.docx',
@@ -351,16 +334,46 @@ export const COMPANIES = {
           s3FileName: 'Key Information Document.docx',
         },
         {
+          template: 'applicationForms/Modern-Slavery-Policy.docx',
+          documentName: 'ModernSlaveryPolicy',
+          originalName: 'Modern Slavery Policy.docx',
+          s3FileName: 'Modern Slavery Policy.docx',
+        },
+        {
           template: 'applicationForms/Night-Worker-Health-Assessment.docx',
           documentName: 'NightWorkerHealthAssessment',
           originalName: 'Night Worker Health Assessment.docx',
           s3FileName: 'Night Worker Health Assessment.docx',
         },
         {
+          template: 'applicationForms/Recruitment-and-Onboarding-Policy.docx',
+          documentName: 'RecruitmentAndOnboardingPolicy',
+          originalName: 'Recruitment and Onboarding Policy.docx',
+          s3FileName: 'Recruitment and Onboarding Policy.docx',
+        },
+        {
+          template: 'applicationForms/Respectful-Behaviours-Declaration.docx',
+          documentName: 'RespectfulBehavioursDeclaration',
+          originalName: 'Respectful Behaviours Declaration.docx',
+          s3FileName: 'Respectful Behaviours Declaration.docx',
+        },
+        {
+          template: 'applicationForms/Safeguarding-Policy.docx',
+          documentName: 'SafeguardingPolicy',
+          originalName: 'Safeguarding Policy.docx',
+          s3FileName: 'Safeguarding Policy.docx',
+        },
+        {
           template: 'applicationForms/Terms-of-Engagement.docx',
           documentName: 'TermsOfEngagement',
           originalName: 'Terms of Engagement.docx',
           s3FileName: 'Terms of Engagement.docx',
+        },
+        {
+          template: 'applicationForms/Whistleblowing-Policy.docx',
+          documentName: 'WhistleblowingPolicy',
+          originalName: 'Whistleblowing Policy.docx',
+          s3FileName: 'Whistleblowing Policy.docx',
         },
       ],
       // Every Profile template shares Yes Doc's data contract (see Yes Doc's profiles above).
