@@ -501,6 +501,7 @@ export const ORIGINAL_COMPANY: CompanyKey = 'yesdoc';
 
 /**
  * The Company of everything sent to staff, such as their invitation and password reset. Staff
- * accounts belong to no Company, but staff use Yes Doc's web address only.
+ * accounts belong to no Company and may log in on any Company's web address; their emails and
+ * password links use Yes Doc's.
  */
 export const STAFF_COMPANY: CompanyKey = 'yesdoc';

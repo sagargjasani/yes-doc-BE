@@ -15,8 +15,8 @@ const RESET_PASSWORD = '/api/auth/reset-password';
 type Account = Awaited<ReturnType<typeof createAccount>>['user'];
 
 /**
- * An account of `role` that belongs on `company`'s web address: a Candidate in that Company, or a
- * staff user, who belong on Yes Doc's.
+ * An account of `role` that uses `company`'s web address: a Candidate in that Company, or a staff
+ * user, who use every Company's.
  */
 const accountOf = (role: Role, company: CompanyKey, options: { email?: string } = {}) =>
   createAccount(role, {}, { ...options, ...(role === Role.CANDIDATE ? { candidateCompany: company } : {}) });
@@ -104,22 +104,26 @@ describe('a person who is a Candidate in both Companies', () => {
 });
 
 describe.each([Role.ADMIN, Role.CONSULTANT, Role.COMPLIANCE])('a %s logging in', (role) => {
-  it('succeeds on the Yes Doc hostname', async () => {
+  it.each(COMPANY_KEYS)('succeeds and stays logged in on %s’s hostname', async (site) => {
     const { email, password } = await createAccount(role);
+    const visitor = visitorOn(site);
 
-    const res = await visitorOn('yesdoc').post(LOGIN).send({ email, password });
+    const res = await visitor.post(LOGIN).send({ email, password });
 
     expect(res.status).toBe(200);
     expect(res.body.data.user).toMatchObject({ email, role });
+    expect((await visitor.get(ME)).body.data.user.email).toBe(email);
   });
 
-  it('gets the generic invalid-credentials response on the Figo hostname', async () => {
-    const { email, password } = await createAccount(role);
+  it('reaches the staff account, not a Figo Candidate with the same email, on the Figo hostname', async () => {
+    const email = 'amara.okafor@example.com';
+    const staff = await createAccount(role, {}, { email, password: 'staff-password' });
+    await createAccount(Role.CANDIDATE, {}, { candidateCompany: 'figo', email, password: 'candidate-password' });
 
-    const res = await visitorOn('figo').post(LOGIN).send({ email, password });
+    const res = await visitorOn('figo').post(LOGIN).send({ email, password: 'staff-password' });
 
-    expect(res.status).toBe(401);
-    expect(res.body).toEqual({ status: 'fail', message: 'Invalid email or password' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user._id).toBe(staff.user.id);
   });
 });
 
@@ -146,7 +150,6 @@ describe('the session cookie', () => {
   it.each([
     ['a Yes Doc Candidate', Role.CANDIDATE, 'yesdoc', 'figo'],
     ['a Figo Candidate', Role.CANDIDATE, 'figo', 'yesdoc'],
-    ['staff', Role.ADMIN, 'yesdoc', 'figo'],
   ] as const)('logged in as %s (%s) on %s’s hostname, does not log the visitor in on %s’s', async (_, role, site, otherSite) => {
     const { email, password } = await accountOf(role, site);
     const cookie = await sessionCookieFrom(site, email, password);
@@ -198,7 +201,6 @@ describe('forgot password', () => {
   it.each([
     ['a Yes Doc Candidate', Role.CANDIDATE, 'figo', 'yesdoc'],
     ['a Figo Candidate', Role.CANDIDATE, 'yesdoc', 'figo'],
-    ['staff', Role.CONSULTANT, 'figo', 'yesdoc'],
   ] as const)('for %s (%s) on %s’s hostname sends nothing and says no more than for an unknown email', async (_, role, otherSite, ownSite) => {
     await accountOf(role, ownSite, { email });
     const unknownEmail = await visitorOn(otherSite).post(FORGOT_PASSWORD).send({ email: 'nobody@example.com' });
@@ -208,6 +210,18 @@ describe('forgot password', () => {
     expect(res.status).toBe(unknownEmail.status);
     expect(res.body).toEqual(unknownEmail.body);
     expect(emailsSent()).toEqual([]);
+  });
+
+  it.each(COMPANY_KEYS)('for staff on %s’s hostname sends a Yes Doc reset link that works on either', async (site) => {
+    await createAccount(Role.CONSULTANT, {}, { email });
+
+    await visitorOn(site).post(FORGOT_PASSWORD).send({ email }).expect(200);
+
+    expect(emailsSent()).toEqual([{ template: 'passwordReset', to: email, company: 'yesdoc', props: expect.anything() }]);
+    await visitorOn('yesdoc').post(RESET_PASSWORD).send({ token: lastResetToken(), password: 'new-password' }).expect(200);
+    for (const loginSite of COMPANY_KEYS) {
+      await visitorOn(loginSite).post(LOGIN).send({ email, password: 'new-password' }).expect(200);
+    }
   });
 });
 

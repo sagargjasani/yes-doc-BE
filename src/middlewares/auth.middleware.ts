@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
 import UserModel, { Role } from '../models/User.model';
-import { companyOfAccount } from '../services/accountCompany.service';
+import { accountUsesSite } from '../services/accountCompany.service';
 import { siteCompanyOf } from './company.middleware';
 
 const NOT_LOGGED_IN = 'You are not logged in. Please log in to get access.';
@@ -18,8 +18,8 @@ export const requireAuth = async (req: Request, res: Response, next: NextFunctio
     }
 
     // The session cookie is host-only, so a browser only returns it to the hostname it was set on.
-    // Should one reach another Company's hostname anyway, the visitor is not logged in there.
-    if (companyOfAccount(currentUser) !== siteCompanyOf(req)) {
+    // Should a Candidate's reach another Company's hostname anyway, they are not logged in there.
+    if (!accountUsesSite(currentUser, siteCompanyOf(req))) {
       return next(new AppError(NOT_LOGGED_IN, 401));
     }
 
