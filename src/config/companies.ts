@@ -229,7 +229,11 @@ export const COMPANIES = {
         },
       ],
       // Every Profile template shares one data contract: fullName, fullAddress, dateOfBirth,
-      // dbsNumber, appliedFor, experiences[], trainings.<key>.{name,date} and images.<key>.
+      // dbsNumber, dbsDate, dbsEmployerName, dbsIssuingBody, isDbsConviction, isDbsDisqualifies,
+      // dbsPrintName, dbsLevel, visaType, visaExpiryDate, pvgNumber, pvgLevel, ssscNumber, ssscDate,
+      // nmcPin, nmcPinExpiryDate, maxWeeklyHours, hepBStatus, hasCareHomeExperience, hasDementiaExperience, hasRightToWork,
+      // hasDrivingLicence, englishProficiency, appliedFor, experiences[],
+      // trainings.<key>.{name,date,renewalDate}, images.<key> and signature.
       profiles: [
         {
           template: 'profiles/Clarity-Staff-Profile_-_Care_UK_Care_Profile_Template_updated_May_2026.docx',
@@ -377,6 +381,7 @@ export const COMPANIES = {
         },
       ],
       // Every Profile template shares Yes Doc's data contract (see Yes Doc's profiles above).
+      // Clarity Care UK and MID056 Best Lives are copies of Yes Doc's templates; the rest are Figo's own.
       profiles: [
         {
           template: 'profiles/Clarity-Staff-Profile_-_Care_UK_Care_Profile_Template_updated_May_2026.docx',
@@ -401,6 +406,66 @@ export const COMPANIES = {
           documentName: 'SwantonClarityStaffProfile',
           originalName: 'Swanton Clarity Staff Profile.docx',
           s3FileName: 'Swanton Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/AFG-Agency-Worker-Compliance–Checklist-17.11.26.docx',
+          documentName: 'AfgComplianceChecklist',
+          originalName: 'AFG Compliance Checklist.docx',
+          s3FileName: 'AFG Compliance Checklist.docx',
+        },
+        {
+          template: 'profiles/BOC-Scotland-Clarity-Staff-Profile-August-2026.docx',
+          documentName: 'BocScotlandClarityStaffProfile',
+          originalName: 'BOC Scotland Clarity Staff Profile.docx',
+          s3FileName: 'BOC Scotland Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Berkley-Care-Group-Staff-Profile.docx',
+          documentName: 'BerkleyCareGroupStaffProfile',
+          originalName: 'Berkley Care Group Staff Profile.docx',
+          s3FileName: 'Berkley Care Group Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Best-Lives-Clarity-Staff-Profile-October-2026.docx',
+          documentName: 'BestLivesClarityStaffProfile',
+          originalName: 'Best Lives Clarity Staff Profile.docx',
+          s3FileName: 'Best Lives Clarity Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Brainkind-Staff-Profile-Form-2026.docx',
+          documentName: 'BrainkindStaffProfile',
+          originalName: 'Brainkind Staff Profile.docx',
+          s3FileName: 'Brainkind Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Branded-Sanctuary-Agency-Staff-Profile-with-COVID-19--post-March-15-2022.docx',
+          documentName: 'SanctuaryStaffProfile',
+          originalName: 'Sanctuary Staff Profile.docx',
+          s3FileName: 'Sanctuary Staff Profile.docx',
+        },
+        {
+          template: 'profiles/Bupa-Care-Catering-Profile.docx',
+          documentName: 'BupaCateringProfile',
+          originalName: 'Bupa Catering Profile.docx',
+          s3FileName: 'Bupa Catering Profile.docx',
+        },
+        {
+          template: 'profiles/Bupa-Care-Profile.docx',
+          documentName: 'BupaCareProfile',
+          originalName: 'Bupa Care Profile.docx',
+          s3FileName: 'Bupa Care Profile.docx',
+        },
+        {
+          template: 'profiles/DBS-or-PVG-Compliance declaration.docx',
+          documentName: 'DbsPvgComplianceDeclaration',
+          originalName: 'DBS or PVG Compliance Declaration.docx',
+          s3FileName: 'DBS or PVG Compliance Declaration.docx',
+        },
+        {
+          template: 'profiles/UR-Supported-Living-Profile-Form-2026.docx',
+          documentName: 'UrSupportedLivingProfile',
+          originalName: 'UR Supported Living Profile.docx',
+          s3FileName: 'UR Supported Living Profile.docx',
         },
       ],
       referenceForm: 'referenceForm/Reference-Form.docx',

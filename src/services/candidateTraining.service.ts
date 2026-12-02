@@ -58,7 +58,12 @@ export class CandidateTrainingService {
         continue;
       }
 
-      const training = value as { name?: string; type?: TrainingType | null; date?: string | null };
+      const training = value as {
+        name?: string;
+        type?: TrainingType | null;
+        date?: string | null;
+        renewalDate?: string | null;
+      };
 
       if (training.name !== undefined) {
         setFields[`${key}.name`] = training.name;
@@ -68,6 +73,9 @@ export class CandidateTrainingService {
       }
       if (training.date !== undefined) {
         setFields[`${key}.date`] = training.date ? new Date(training.date) : null;
+      }
+      if (training.renewalDate !== undefined) {
+        setFields[`${key}.renewalDate`] = training.renewalDate ? new Date(training.renewalDate) : null;
       }
     }
 

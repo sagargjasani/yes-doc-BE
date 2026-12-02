@@ -2,6 +2,7 @@ import path from 'path';
 import fse from 'fs-extra';
 import dayjs from 'dayjs';
 import CandidateProfileModel, { CandidateProfile } from '../models/CandidateProfile.model';
+import { getVisaTypeLabel } from '../constants/allDocumentsList';
 import {
   CandidateTrainings,
   TRAINING_CONFIGS,
@@ -26,7 +27,18 @@ const PDF_MIME_TYPE = 'application/pdf';
 /** Largest size (px) of an evidence image; fits the narrowest evidence column (Clarity, ~227px inside its margins). */
 const EVIDENCE_IMAGE_BOX = { width: 220, height: 300 };
 
-/** Required Document key → image buffer, for the `{%images.<key>}` tags. */
+/**
+ * The Candidate's own signature: the Document they sign the application form with, printed by
+ * the same `{%signature}` tag the application forms use.
+ */
+const SIGNATURE_KEY = 'signature';
+/** Size (px) of the signature, the same as the application forms print it. */
+const SIGNATURE_IMAGE_SIZE: [number, number] = [55, 32];
+
+/**
+ * Image buffers by tag key: a Required Document key for the `{%images.<key>}` tags, and
+ * `signature` for the `{%signature}` tag.
+ */
 export type EvidenceImages = Map<string, Buffer>;
 
 /** A single work experience entry as consumed by `{#experiences}` blocks. */
@@ -45,6 +57,8 @@ export interface ComplianceTrainingData {
   type: TrainingType | null;
   /** Kept raw so the `formatDate` filter can format it. */
   date: Date | string | null;
+  /** Kept raw, like `date`. Printed by `{trainings.<key>.renewalDate | formatDate}`. */
+  renewalDate: Date | string | null;
 }
 
 /**
@@ -56,6 +70,35 @@ export interface ComplianceRenderData {
   fullAddress: string;
   dateOfBirth: string;
   dbsNumber: string;
+  dbsDate: string;
+  dbsEmployerName: string;
+  dbsIssuingBody: string;
+  /** true, false, or null when nobody has answered: the declaration ticks neither box for null. */
+  isDbsConviction: boolean | null;
+  isDbsDisqualifies: boolean | null;
+  dbsPrintName: string;
+  /** A `DbsLevel` value, or '' when nobody has answered. Templates compare it, e.g. `dbsLevel === 'BASIC'`. */
+  dbsLevel: string;
+  /** The visa type's label, e.g. "Student". */
+  visaType: string;
+  visaExpiryDate: string;
+  pvgNumber: string;
+  pvgLevel: string;
+  ssscNumber: string;
+  ssscDate: string;
+  nmcPin: string;
+  nmcPinExpiryDate: string;
+  /** Empty when hours are unrestricted, so templates can print Yes / No from it. */
+  maxWeeklyHours: string;
+  hepBStatus: string;
+  /** true, false, or null when nobody has answered: templates print nothing for null. */
+  hasCareHomeExperience: boolean | null;
+  hasDementiaExperience: boolean | null;
+  /** "Yes", "No" or '' when the application form left it unanswered. */
+  hasRightToWork: string;
+  hasDrivingLicence: string;
+  /** "High", "Moderate", "Low" or ''. */
+  englishProficiency: string;
   appliedFor: string;
   experiences: ComplianceExperienceData[];
   trainings: Record<string, ComplianceTrainingData>;
@@ -116,7 +159,7 @@ const buildTrainings = (
 ): Record<string, ComplianceTrainingData> => {
   const entries = trainings as unknown as Record<
     string,
-    { name?: string; type?: TrainingType | null; date?: Date | null } | undefined
+    { name?: string; type?: TrainingType | null; date?: Date | null; renewalDate?: Date | null } | undefined
   >;
 
   return Object.entries(TRAINING_CONFIGS).reduce<Record<string, ComplianceTrainingData>>(
@@ -126,11 +169,18 @@ const buildTrainings = (
         name: entry?.name || config.name,
         type: entry?.type ?? null,
         date: entry?.date ?? null,
+        renewalDate: entry?.renewalDate ?? null,
       };
       return acc;
     },
     {}
   );
+};
+
+/** The application form stores yes/no answers as 'YES' / 'NO'. Profiles print "Yes" / "No". */
+const yesNoLabel = (answer?: string): string => {
+  const value = (answer || '').trim().toUpperCase();
+  return value === 'YES' ? 'Yes' : value === 'NO' ? 'No' : '';
 };
 
 /**
@@ -146,6 +196,29 @@ export const buildComplianceRenderData = (
   // The templates print {dateOfBirth} unfiltered, so it is pre-formatted here.
   dateOfBirth: profile.dateOfBirth ? dayjs(profile.dateOfBirth).format('DD/MM/YYYY') : '',
   dbsNumber: profile.dbsNumber || '',
+  // Printed unfiltered as {dbsDate}, like {dateOfBirth}.
+  dbsDate: profile.dbsDate ? dayjs(profile.dbsDate).format('DD/MM/YYYY') : '',
+  dbsEmployerName: profile.dbsEmployerName || '',
+  dbsIssuingBody: profile.dbsIssuingBody || '',
+  isDbsConviction: profile.isDbsConviction ?? null,
+  isDbsDisqualifies: profile.isDbsDisqualifies ?? null,
+  dbsPrintName: profile.dbsPrintName || '',
+  dbsLevel: profile.dbsLevel || '',
+  visaType: getVisaTypeLabel(profile.visaType) || '',
+  visaExpiryDate: profile.visaExpiryDate ? dayjs(profile.visaExpiryDate).format('DD/MM/YYYY') : '',
+  pvgNumber: profile.pvgNumber || '',
+  pvgLevel: profile.pvgLevel || '',
+  ssscNumber: profile.ssscNumber || '',
+  ssscDate: profile.ssscDate ? dayjs(profile.ssscDate).format('DD/MM/YYYY') : '',
+  nmcPin: profile.nmcPin || '',
+  nmcPinExpiryDate: profile.nmcPinExpiryDate ? dayjs(profile.nmcPinExpiryDate).format('DD/MM/YYYY') : '',
+  maxWeeklyHours: profile.maxWeeklyHours != null ? String(profile.maxWeeklyHours) : '',
+  hepBStatus: profile.hepBStatus || '',
+  hasCareHomeExperience: profile.hasCareHomeExperience ?? null,
+  hasDementiaExperience: profile.hasDementiaExperience ?? null,
+  hasRightToWork: yesNoLabel(profile.hasRightToWork),
+  hasDrivingLicence: yesNoLabel(profile.hasDrivingLicence),
+  englishProficiency: profile.englishProficiency || '',
   appliedFor: profile.appliedFor || '',
   email: profile.email || '',
   mobile: profile.mobile || '',
@@ -163,6 +236,7 @@ const scanEvidenceImageKeys = async (company: CompanyKey): Promise<string[]> => 
     const zip = new PizZip(await fse.readFile(templatePath));
     const text = zip.file('word/document.xml')!.asText().replace(/<[^>]+>/g, '');
     for (const [, key] of text.matchAll(/\{%images\.(\w+)\}/g)) keys.add(key);
+    if (text.includes(`{%${SIGNATURE_KEY}}`)) keys.add(SIGNATURE_KEY);
   }
   return [...keys];
 };
@@ -181,17 +255,32 @@ const getEvidenceImageKeys = (company: CompanyKey) => {
 
 /**
  * Downloads the Candidate Documents the Company's Profile templates show as evidence and turns
- * each into an embeddable image: PNG/JPG as-is, PDFs as a render of their first page.
+ * each into an embeddable image: PNG/JPG as-is, PDFs as a render of their first page. Also loads
+ * the Candidate's signature when a template prints it.
  * Any failure aborts generation, so a Profile never silently lacks evidence.
  */
 export const buildEvidenceImages = async (candidateId: string, company: CompanyKey): Promise<EvidenceImages> => {
+  const keys = await getEvidenceImageKeys(company);
   const documents = await DocumentModel.find({
     candidate: candidateId,
     category: DocumentCategory.DOCUMENT,
-    documentName: { $in: await getEvidenceImageKeys(company) },
+    documentName: { $in: keys.filter((key) => key !== SIGNATURE_KEY) },
   });
 
   const images: EvidenceImages = new Map();
+  if (keys.includes(SIGNATURE_KEY)) {
+    // Looked up the way the application forms do. A Candidate who has not signed yet gets an
+    // empty signature space, like a Required Document that has not been uploaded.
+    const signature = await DocumentModel.findOne({ candidate: candidateId, documentName: SIGNATURE_KEY });
+    if (signature) {
+      try {
+        images.set(SIGNATURE_KEY, await downloadS3File(signature.s3Key));
+      } catch (error) {
+        logger.error(`Failed to prepare the signature image for candidate ${candidateId}`, error);
+        throw new AppError('Failed to prepare the signature image', 500);
+      }
+    }
+  }
   for (const document of documents) {
     try {
       const file = await downloadS3File(document.s3Key);
@@ -235,7 +324,7 @@ const renderTemplate = async (
       // the Required Document key and the buffer is looked up here.
       imageOptions: {
         getImage: (key) => evidenceImages.get(key)!,
-        getSize: (image) => fitEvidenceImage(image),
+        getSize: (image, key) => (key === SIGNATURE_KEY ? SIGNATURE_IMAGE_SIZE : fitEvidenceImage(image)),
       },
       // Training dates are legitimately null until completed, which would otherwise
       // flood the logs with "missing tag" warnings on every generation.
@@ -266,7 +355,11 @@ export const generateComplianceForms = async (
   const evidenceImages = await buildEvidenceImages(candidateId, profile.company);
   const renderData = {
     ...buildComplianceRenderData(profile, trainings),
-    images: Object.fromEntries([...evidenceImages.keys()].map((key) => [key, key])),
+    images: Object.fromEntries(
+      [...evidenceImages.keys()].filter((key) => key !== SIGNATURE_KEY).map((key) => [key, key])
+    ),
+    // Set only when the Candidate has signed, so {%signature} is otherwise left empty.
+    ...(evidenceImages.has(SIGNATURE_KEY) ? { [SIGNATURE_KEY]: SIGNATURE_KEY } : {}),
     todayDate: dayjs().format('DD/MM/YYYY'),
   };
 

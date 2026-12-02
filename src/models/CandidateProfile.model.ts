@@ -13,6 +13,16 @@ export enum VisaType {
   SKILLED_WORKER = 'SKILLED_WORKER',
 }
 
+/** The level of DBS check a Candidate holds, as the Profile forms list them. */
+export enum DbsLevel {
+  BASIC = 'BASIC',
+  STANDARD = 'STANDARD',
+  ENHANCED = 'ENHANCED',
+  ENHANCED_CHILD_BARRED = 'ENHANCED_CHILD_BARRED',
+  ENHANCED_ADULT_BARRED = 'ENHANCED_ADULT_BARRED',
+  ENHANCED_ADULT_AND_CHILD_BARRED = 'ENHANCED_ADULT_AND_CHILD_BARRED',
+}
+
 // Where the Candidate's set of Candidate Documents stands.
 export enum DocumentStatus {
   NOT_SUBMITTED = 'NOT_SUBMITTED',
@@ -312,6 +322,78 @@ export class CandidateProfile extends TimeStamps {
 
   @prop({ type: () => String, trim: true })
   public dbsNumber?: string;
+
+  /** Date of the last DBS / PVG check, as printed on the certificate. */
+  @prop({ type: () => Date })
+  public dbsDate?: Date;
+
+  /** Level of the DBS check held. Unset until someone answers. */
+  @prop({ type: () => String, enum: DbsLevel })
+  public dbsLevel?: DbsLevel | null;
+
+  /** The employer named on the DBS certificate. */
+  @prop({ type: () => String, trim: true })
+  public dbsEmployerName?: string;
+
+  /** The body that issued the DBS certificate. */
+  @prop({ type: () => String, trim: true })
+  public dbsIssuingBody?: string;
+
+  /** Does the disclosure detail any convictions? Unset until someone answers. */
+  @prop({ type: () => Boolean })
+  public isDbsConviction?: boolean | null;
+
+  /** Does the conviction disqualify the worker from the role? Unset until someone answers. */
+  @prop({ type: () => Boolean })
+  public isDbsDisqualifies?: boolean | null;
+
+  /** Name printed next to the signature on the DBS / PVG declaration. */
+  @prop({ type: () => String, trim: true })
+  public dbsPrintName?: string;
+
+  /** When the visa in `visaType` expires. Empty for a Candidate with no visa. */
+  @prop({ type: () => Date })
+  public visaExpiryDate?: Date;
+
+  /** Scotland: the PVG Scheme membership number held with the agency. */
+  @prop({ type: () => String, trim: true })
+  public pvgNumber?: string;
+
+  /** Scotland: level of PVG check held. Profiles print "NA" when this is empty. */
+  @prop({ type: () => String, trim: true })
+  public pvgLevel?: string;
+
+  /** Scotland: Scottish Social Services Council registration number. */
+  @prop({ type: () => String, trim: true })
+  public ssscNumber?: string;
+
+  /** Scotland: the date that goes with `ssscNumber` on the SSSC registration. */
+  @prop({ type: () => Date })
+  public ssscDate?: Date;
+
+  /** Nursing and Midwifery Council PIN. Empty for a Candidate who is not a registered nurse. */
+  @prop({ type: () => String, trim: true })
+  public nmcPin?: string;
+
+  /** When the NMC PIN registration expires. */
+  @prop({ type: () => Date })
+  public nmcPinExpiryDate?: Date;
+
+  /** Maximum weekly hours for a Candidate whose visa restricts hours. Empty when unrestricted. */
+  @prop({ type: () => Number, min: 0, max: 168 })
+  public maxWeeklyHours?: number | null;
+
+  /** Hepatitis B status as the Profile forms print it, e.g. "Yes", "No" or "Immune". */
+  @prop({ type: () => String, trim: true })
+  public hepBStatus?: string;
+
+  /** Has the Candidate worked in a care home setting? Unset until someone answers. */
+  @prop({ type: () => Boolean })
+  public hasCareHomeExperience?: boolean | null;
+
+  /** Has the Candidate worked in dementia care? Unset until someone answers. */
+  @prop({ type: () => Boolean })
+  public hasDementiaExperience?: boolean | null;
 
   @prop({ type: () => [Object], default: [] })
   public experiences?: {

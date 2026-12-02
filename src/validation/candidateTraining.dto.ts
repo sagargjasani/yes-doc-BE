@@ -21,6 +21,10 @@ export class UpdateSingleTrainingDto {
   @IsOptional()
   @IsDateString()
   date?: string | null;
+
+  @IsOptional()
+  @IsDateString()
+  renewalDate?: string | null;
 }
 
 export class UpdatePracticalOnlyTrainingDto {
@@ -37,9 +41,28 @@ export class UpdatePracticalOnlyTrainingDto {
   @IsOptional()
   @IsDateString()
   date?: string | null;
+
+  @IsOptional()
+  @IsDateString()
+  renewalDate?: string | null;
 }
 
 export class UpdateCandidateTrainingsDto {
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  adultsWithIncapacity?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  advancedMedicationManagement?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  afgDysphagiaAndChokingVideo?: UpdateSingleTrainingDto;
+
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
@@ -53,12 +76,57 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  bedRailSafety?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  buccalMidazolam?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  bullyingAndHarassment?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  careCertificate?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  catheterCare?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  catheterisation?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  childProtection?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  chokingAwareness?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   complaintsHandling?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
   conflictManagement?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  continenceAndBowelCare?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
@@ -83,7 +151,32 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  diabetesAwareness?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  diabetesManagement?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  digitalSystems?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   dignityAndRespect?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  dignityAtWork?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  dutyOfCandour?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
@@ -123,12 +216,27 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  fireWarden?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  fluidsAndNutrition?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   foodAllergensAwareness?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
   foodHygiene?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  foodHygieneLevel3?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
@@ -148,6 +256,16 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  iddsiAwareness?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  iddsiPractical?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   immediateLifeSupport?: UpdateSingleTrainingDto;
 
   @IsOptional()
@@ -163,12 +281,32 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  invasiveTechniques?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   learningDisabilitiesAwareness?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  learningDisabilityAndAutism?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  loneWorking?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   managingChallengingBehaviours?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  managingFinances?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
@@ -188,6 +326,16 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  mentalHealthAct?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  mentalHealthAndMentalCapacityAct?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   mentalHealthAwareness?: UpdateSingleTrainingDto;
 
   @IsOptional()
@@ -198,12 +346,52 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  oliverMcGowanTier1?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  oliverMcGowanTier2?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  oralHealth?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  pegFeeding?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   personalCare?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  personalSafety?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  physicalIntervention?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   pmva?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  positiveBehaviourSupport?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  pressureUlcerPrevention?: UpdateSingleTrainingDto;
 
   @IsOptional()
   @ValidateNested()
@@ -218,6 +406,11 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  recordingSkills?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   riddor?: UpdateSingleTrainingDto;
 
   @IsOptional()
@@ -228,5 +421,40 @@ export class UpdateCandidateTrainingsDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => UpdateSingleTrainingDto)
+  safeSwallowing?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  sexualHarassment?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  suicideAwareness?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  tmva?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  unconsciousBias?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  venepuncture?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
   whistleblowing?: UpdateSingleTrainingDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateSingleTrainingDto)
+  woundCare?: UpdateSingleTrainingDto;
 }
