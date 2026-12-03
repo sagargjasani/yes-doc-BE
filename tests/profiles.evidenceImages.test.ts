@@ -17,7 +17,8 @@ const serveFromS3 = (file: string, byDocument: Record<string, string> = {}) => {
 };
 
 /**
- * A Candidate whose Candidate Documents are all Approved, plus a Reviewer to generate their Profiles.
+ * A Candidate whose Candidate Documents are all Approved and whose Staff Documents are uploaded, plus a Reviewer
+ * to generate their Profiles.
  * Required Documents in `pngUploads` are uploaded as PNG images; the rest as PDFs.
  */
 const approvedCandidate = async (visaType: string, pngUploads: string[] = []) => {
@@ -28,6 +29,9 @@ const approvedCandidate = async (visaType: string, pngUploads: string[] = []) =>
   const reviewer = (await loginAs(Role.COMPLIANCE)).agent;
   const candidateId = candidate.profile!._id.toString();
   await reviewDocuments(reviewer, candidateId);
+  // Staff Documents (DBS, Right to Work) come from staff, not the Candidate
+  await upload(reviewer, 'EnhancedDbsCertificate', { candidateId });
+  if (visaType !== 'BRITISH_IRISH') await upload(reviewer, 'RightToWorkShareCode', { candidateId });
   return { reviewer, candidateId };
 };
 

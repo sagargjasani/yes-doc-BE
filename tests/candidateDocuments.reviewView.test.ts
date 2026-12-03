@@ -25,7 +25,7 @@ describe('Reviewer view of one Candidate\'s documents', () => {
       visaTypeLabel: 'British / Irish',
       documentStatus: 'SUBMITTED',
     });
-    expect(res.body.data.checklist).toHaveLength(11);
+    expect(res.body.data.checklist).toHaveLength(10);
     for (const item of res.body.data.checklist) {
       expect(item.document).toMatchObject({ reviewStatus: 'PENDING', rejectionReason: null });
     }

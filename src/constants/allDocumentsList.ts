@@ -38,12 +38,6 @@ export const allDocumentsList: RequiredDocumentDefinition[] = [
     visaTypes: NON_BRITISH_IRISH,
   },
   {
-    key: 'RightToWorkShareCode',
-    label: 'Right to Work share code',
-    hint: null,
-    visaTypes: NON_BRITISH_IRISH,
-  },
-  {
     key: 'MandatoryPracticalTrainingCertificate',
     label: 'Mandatory Practical Training Certificate',
     hint: null,
@@ -53,12 +47,6 @@ export const allDocumentsList: RequiredDocumentDefinition[] = [
     key: 'MedicationTrainingCertificate',
     label: 'Medication Training Certificate',
     hint: null,
-    visaTypes: ALL_VISA_TYPES,
-  },
-  {
-    key: 'EnhancedDbsCertificate',
-    label: 'Enhanced DBS Certificate',
-    hint: 'On the update service, issued within the last year.',
     visaTypes: ALL_VISA_TYPES,
   },
   {
@@ -122,6 +110,18 @@ export const allDocumentsList: RequiredDocumentDefinition[] = [
     visaTypes: [VisaType.SKILLED_WORKER],
   },
 ];
+
+/**
+ * Staff Documents: files staff upload for a Candidate from the Documents tab. Never on the
+ * Candidate's checklist and never part of a Document Review. Keys predate the split (they were
+ * Required Documents), so files uploaded earlier still match.
+ */
+export const staffDocumentsList: { key: string; label: string }[] = [
+  { key: 'EnhancedDbsCertificate', label: 'Enhanced DBS Certificate' },
+  { key: 'RightToWorkShareCode', label: 'Right to Work' },
+];
+
+export const getStaffDocument = (key: string) => staffDocumentsList.find((doc) => doc.key === key);
 
 export const getVisaTypeLabel = (visaType?: VisaType | null): string | null =>
   visaTypeOptions.find((option) => option.value === visaType)?.label ?? null;

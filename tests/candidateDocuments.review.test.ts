@@ -48,7 +48,7 @@ describe('Document Review', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.documentStatus).toBe('APPROVED');
     expect((await CandidateProfileModel.findById(candidateId))?.documentStatus).toBe('APPROVED');
-    expect(await DocumentModel.countDocuments({ candidate: new Types.ObjectId(candidateId), reviewStatus: ReviewStatus.APPROVED })).toBe(11);
+    expect(await DocumentModel.countDocuments({ candidate: new Types.ObjectId(candidateId), reviewStatus: ReviewStatus.APPROVED })).toBe(10);
     expect(emailsSent()).toEqual([
       {
         template: 'documentsApproved',
@@ -72,7 +72,7 @@ describe('Document Review', () => {
     expect(res.body.data.documentStatus).toBe('CHANGES_REQUIRED');
     const passport = await DocumentModel.findOne({ candidate: new Types.ObjectId(candidateId), documentName: 'Passport' });
     expect(passport).toMatchObject({ reviewStatus: 'REJECTED', rejectionReason: 'Photo page is cut off' });
-    expect(await DocumentModel.countDocuments({ candidate: new Types.ObjectId(candidateId), reviewStatus: ReviewStatus.APPROVED })).toBe(9);
+    expect(await DocumentModel.countDocuments({ candidate: new Types.ObjectId(candidateId), reviewStatus: ReviewStatus.APPROVED })).toBe(8);
     // Catalogue order, not the order decisions were sent in
     expect(emailsSent()).toEqual([
       {

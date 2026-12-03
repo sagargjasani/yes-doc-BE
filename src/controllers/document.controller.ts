@@ -5,6 +5,21 @@ import DocumentModel from '../models/Document.model';
 import CandidateProfileModel from '../models/CandidateProfile.model';
 import { candidateDocumentService, isRequiredDocumentUpload } from '../services/candidateDocument.service';
 import { AppError } from '../utils/AppError';
+import { getStaffDocument } from '../constants/allDocumentsList';
+import { DocumentCategory } from '../models/Document.model';
+
+/**
+ * Staff adding a new file of category Document may only add a Staff Document (DBS, Right to Work).
+ * Replacing an existing file (documentId given) is not limited.
+ */
+const staffDocumentFor = (category: string, documentName: string, documentId?: string) => {
+  if (category !== DocumentCategory.DOCUMENT || documentId) return null;
+  const staffDocument = getStaffDocument(documentName);
+  if (!staffDocument) {
+    throw new AppError('Staff can only upload a DBS or Right to Work document here', 400);
+  }
+  return staffDocument;
+};
 
 export const getPresignedUploadUrl = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -47,7 +62,14 @@ export const getPresignedUploadUrl = async (req: Request, res: Response, next: N
     }
 
     const extension = filename.split('.').pop();
-    s3Key ??= getCandidateS3Key(candidateProfile._id.toString(), category, documentName, extension);
+    // Staff Documents are stored under their label, like Candidate Documents (e.g. "Right to Work.pdf")
+    const staffDocument = s3Key ? null : staffDocumentFor(category, documentName, documentId);
+    s3Key ??= getCandidateS3Key(
+      candidateProfile._id.toString(),
+      category,
+      staffDocument ? staffDocument.label : documentName,
+      extension
+    );
 
     const { url, fields } = await generatePresignedPostUrl(s3Key, contentType, maxSize);
 
@@ -95,6 +117,10 @@ export const confirmUpload = async (req: Request, res: Response, next: NextFunct
       return next(new AppError('Candidate profile not found', 404));
     }
 
+    // A Staff Document is shown under its label, whatever the uploaded file was called
+    const staffDocument = staffDocumentFor(category, documentName, documentId);
+    const shownName = staffDocument ? `${staffDocument.label}.${String(s3Key).split('.').pop()}` : originalName;
+
     let document;
     if (documentId) {
       const existingDoc = await DocumentModel.findById(documentId);
@@ -135,7 +161,7 @@ export const confirmUpload = async (req: Request, res: Response, next: NextFunct
         {
           company: candidateProfile.company,
           s3Key,
-          originalName,
+          originalName: shownName,
           mimeType,
           category,
           size,

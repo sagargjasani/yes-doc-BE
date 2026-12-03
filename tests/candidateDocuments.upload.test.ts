@@ -171,17 +171,67 @@ describe('Candidate upload per Required Document', () => {
     expect(await DocumentModel.countDocuments()).toBe(0);
   });
 
-  it('leaves staff uploads of free-form Documents unaffected', async () => {
+  it('refuses DBS and Right to Work from the Candidate: staff upload them', async () => {
+    const { agent } = await candidateWithVisaType('SKILLED_WORKER');
+
+    for (const key of ['EnhancedDbsCertificate', 'RightToWorkShareCode']) {
+      const { presigned } = await upload(agent, key);
+      expect(presigned.status).toBe(400);
+      expect(await checklistItem(agent, key)).toBeUndefined();
+    }
+  });
+});
+
+describe('Staff upload of Staff Documents', () => {
+  it.each([
+    ['EnhancedDbsCertificate', 'Enhanced DBS Certificate.pdf'],
+    ['RightToWorkShareCode', 'Right to Work.pdf'],
+  ])('stores %s for the Candidate under its label', async (documentName, expectedName) => {
+    const { profile } = await loginAs(Role.CANDIDATE, APPROVED);
+    const { agent: staff } = await loginAs(Role.ADMIN);
+    const candidateId = profile!._id.toString();
+
+    const { presigned, confirm } = await upload(staff, documentName, { filename: 'scan 0042.pdf', candidateId });
+
+    expect(presigned.status).toBe(200);
+    expect(presigned.body.data.s3Key).toBe(`candidates/${candidateId}/Document/${expectedName}`);
+    expect(confirm?.status).toBe(201);
+    const doc = await DocumentModel.findOne({ documentName });
+    expect(doc).toMatchObject({ originalName: expectedName, category: DocumentCategory.DOCUMENT });
+    expect(doc?.candidate.toString()).toBe(candidateId);
+  });
+
+  it('replaces the earlier file on re-upload', async () => {
+    const { profile } = await loginAs(Role.CANDIDATE, APPROVED);
+    const { agent: staff } = await loginAs(Role.ADMIN);
+    const candidateId = profile!._id.toString();
+
+    await upload(staff, 'EnhancedDbsCertificate', { candidateId });
+    await upload(staff, 'EnhancedDbsCertificate', { mimeType: 'image/png', filename: 'dbs.png', candidateId });
+
+    const docs = await DocumentModel.find({ documentName: 'EnhancedDbsCertificate' });
+    expect(docs).toHaveLength(1);
+    expect(docs[0].originalName).toBe('Enhanced DBS Certificate.png');
+  });
+
+  it('refuses a new Document that is not a Staff Document', async () => {
     const { profile } = await loginAs(Role.CANDIDATE, APPROVED);
     const { agent: staff } = await loginAs(Role.ADMIN);
 
-    const { presigned, confirm } = await upload(staff, 'Reference letter', {
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      filename: 'reference.docx',
-      candidateId: profile!._id.toString(),
-    });
+    const { presigned } = await upload(staff, 'Reference letter', { candidateId: profile!._id.toString() });
 
-    expect(presigned.status).toBe(200);
-    expect(confirm?.status).toBe(201);
+    expect(presigned.status).toBe(400);
+    expect(await DocumentModel.countDocuments()).toBe(0);
+  });
+
+  it('is not part of the Candidate checklist or Document Review', async () => {
+    const { agent, profile } = await candidateWithVisaType();
+    const { agent: staff } = await loginAs(Role.ADMIN);
+
+    await upload(staff, 'EnhancedDbsCertificate', { candidateId: profile!._id.toString() });
+
+    expect(await checklistItem(agent, 'EnhancedDbsCertificate')).toBeUndefined();
+    const review = await staff.get(`/api/candidate-documents/${profile!._id}`);
+    expect(review.body.data.checklist.map((item: { key: string }) => item.key)).not.toContain('EnhancedDbsCertificate');
   });
 });

@@ -18,7 +18,7 @@ export const ApplicationApproved = ({ firstName, uploadPath }: ApplicationApprov
     <Paragraph>Hi {firstName},</Paragraph>
     <Paragraph>
       Great news: we've approved your application form. The next step is to upload your documents, such as your
-      passport, proof of address and DBS certificate.
+      passport and proof of address.
     </Paragraph>
     <PrimaryButton path={uploadPath}>Upload documents</PrimaryButton>
   </Layout>

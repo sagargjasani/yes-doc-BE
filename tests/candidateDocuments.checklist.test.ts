@@ -10,7 +10,6 @@ const COMMON = [
   'Passport',
   'MandatoryPracticalTrainingCertificate',
   'MedicationTrainingCertificate',
-  'EnhancedDbsCertificate',
   'CovidVaccinationCard',
   'CovidNhsPass',
   'ProofOfAddress1',
@@ -18,7 +17,7 @@ const COMMON = [
   'IdBadgePhoto',
   'NationalInsurance',
 ];
-const IMMIGRATION = ['OnlineImmigrationStatus', 'RightToWorkShareCode'];
+const IMMIGRATION = ['OnlineImmigrationStatus'];
 
 const keysOf = (body: { data: { checklist: { key: string }[] } }) =>
   body.data.checklist.map((item) => item.key).sort();
@@ -77,7 +76,7 @@ describe('Candidate document checklist', () => {
       expect(keysOf(get.body)).toEqual([...expected].sort());
     });
 
-    it('covers all 17 Required Documents across Visa Types, each with a label and hint field', async () => {
+    it('covers all 15 Required Documents across Visa Types, each with a label and hint field', async () => {
       const { agent } = await loginAs(Role.CANDIDATE, APPROVED);
       const all = new Map<string, { label: string; hint: string | null }>();
 
@@ -86,7 +85,7 @@ describe('Candidate document checklist', () => {
         for (const item of res.body.data.checklist) all.set(item.key, item);
       }
 
-      expect(all.size).toBe(17);
+      expect(all.size).toBe(15);
       for (const item of all.values()) {
         expect(item.label).toEqual(expect.any(String));
         expect(item).toHaveProperty('hint');
